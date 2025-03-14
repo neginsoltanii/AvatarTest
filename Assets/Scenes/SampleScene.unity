@@ -5897,7 +5897,10 @@ MonoBehaviour:
   llmGroq: {fileID: 1093092965}
   avatarRenderer: {fileID: 1093092956}
   recordingColor: {r: 0, g: 1, b: 0, a: 1}
+  processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  speakingColor: {r: 0, g: 0, b: 1, a: 1}
   defaultColor: {r: 1, g: 0, b: 0, a: 1}
+  statusText: {fileID: 0}
 --- !u!114 &1093092965
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5914,9 +5917,10 @@ MonoBehaviour:
   selectedModel: 0
   ttsSFSimba: {fileID: 1093092963}
   shortResponse: 0
-  whoAmI: nobody
-  context: 
-  closedContext: 0
+  whoAmI: a helpful AI consultant
+  context: You speak very short, concise, blunt, a bit rude and sarcastic. Keep it
+    very very short
+  closedContext: 1
 --- !u!114 &1093092966
 MonoBehaviour:
   m_ObjectHideFlags: 0

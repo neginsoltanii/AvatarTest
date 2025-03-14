@@ -119,7 +119,6 @@
 //    }
 //}
 
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -136,19 +135,35 @@ public class STT_HF_OpenAI : MonoBehaviour
     [SerializeField]
     private LLM_Groq llmGroq;  // Reference to your LLM component
 
-    // Add reference to the avatar renderer
     [SerializeField]
     private Renderer avatarRenderer;  // Assign your sphere's renderer in the inspector
 
-    // Define recording and non-recording colors
+    // Define colors for different states
     [SerializeField]
     private Color recordingColor = Color.green;
     [SerializeField]
+    private Color processingColor = Color.yellow;
+    [SerializeField]
+    private Color speakingColor = Color.blue;
+    [SerializeField]
     private Color defaultColor = Color.red;
+
+    // Add text mesh for status display (optional)
+    [SerializeField]
+    private TextMesh statusText;
 
     AI_WAV wavObject;  // Object that holds stream and methods for WAV
 
-    private bool isRecording = false;
+    // State machine for conversation flow
+    private enum ConversationState
+    {
+        Ready,
+        Recording,
+        Processing,
+        Speaking
+    }
+
+    private ConversationState currentState = ConversationState.Ready;
 
     // Lists to store the detected devices
     private List<InputDevice> leftHandDevices = new List<InputDevice>();
@@ -183,11 +198,23 @@ public class STT_HF_OpenAI : MonoBehaviour
             }
         }
 
-        // Set initial color
-        SetAvatarColor(defaultColor);
+        // Set initial color and state
+        UpdateVisualState();
 
         // Initialize controller devices
         InitializeControllers();
+
+        // Subscribe to events from LLM and TTS
+        if (llmGroq != null)
+        {
+            llmGroq.OnLLMResponseReceived += HandleLLMResponse;
+            llmGroq.OnLLMError += HandleLLMError;
+
+            if (llmGroq.ttsSFSimba != null)
+            {
+                llmGroq.ttsSFSimba.OnSpeechCompleted += HandleSpeechCompleted;
+            }
+        }
     }
 
     private void InitializeControllers()
@@ -220,7 +247,7 @@ public class STT_HF_OpenAI : MonoBehaviour
             // Trigger was just pressed down
             if (leftTriggerValue && !previousLeftTriggerValue)
             {
-                ToggleRecording();
+                HandleTriggerPress();
             }
             previousLeftTriggerValue = leftTriggerValue;
         }
@@ -232,7 +259,7 @@ public class STT_HF_OpenAI : MonoBehaviour
             // Trigger was just pressed down
             if (rightTriggerValue && !previousRightTriggerValue)
             {
-                ToggleRecording();
+                HandleTriggerPress();
             }
             previousRightTriggerValue = rightTriggerValue;
         }
@@ -240,56 +267,155 @@ public class STT_HF_OpenAI : MonoBehaviour
         // Keep keyboard functionality as backup (especially for testing in editor)
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            ToggleRecording();
+            HandleTriggerPress();
         }
     }
 
-    private void ToggleRecording()
+    private void HandleTriggerPress()
     {
-        if (!isRecording)
+        switch (currentState)
         {
-            StartSpeaking();
-            isRecording = true;
-        }
-        else
-        {
-            StopSpeaking();
-            isRecording = false;
+            case ConversationState.Ready:
+                StartRecording();
+                break;
+
+            case ConversationState.Recording:
+                StopRecordingAndProcess();
+                break;
+
+            case ConversationState.Processing:
+                // Do nothing when processing - show feedback
+                Debug.Log("Please wait, still processing your previous request...");
+                ShowTemporaryMessage("Processing...");
+                break;
+
+            case ConversationState.Speaking:
+                // Optional: Allow interrupting speech
+                // ResetToReadyState();
+                Debug.Log("Please wait, I'm still speaking...");
+                ShowTemporaryMessage("Still speaking...");
+                break;
         }
     }
 
-    private void StartSpeaking()
+    private void StartRecording()
     {
         // Setup the AudioSource for reading
         AudioSource aud = GetComponent<AudioSource>();
+        if (aud == null)
+        {
+            aud = gameObject.AddComponent<AudioSource>();
+        }
 
         Debug.Log("Start recording");
         aud.clip = Microphone.Start(null, false, 30, 11025);    // Use default mic
 
-        // Change avatar color to green to indicate recording
-        SetAvatarColor(recordingColor);
+        // Change state
+        currentState = ConversationState.Recording;
+        UpdateVisualState();
     }
 
-    private void StopSpeaking()
+    private void StopRecordingAndProcess()
     {
         Debug.Log("Stopping recording");
         Microphone.End(null);
 
-        // Change avatar color back to default
-        SetAvatarColor(defaultColor);
+        // Change state
+        currentState = ConversationState.Processing;
+        UpdateVisualState();
 
         AudioSource aud = GetComponent<AudioSource>();
         wavObject.ConvertClipToWav(aud.clip);       // wavObject now holds the WAV stream data
         StartCoroutine(STT());                      // Call STT cloud service
     }
 
-    // Helper method to set the avatar color
-    private void SetAvatarColor(Color color)
+    private void UpdateVisualState()
     {
+        // Update avatar color based on state
+        Color stateColor = defaultColor;
+        string statusMessage = "Ready";
+
+        switch (currentState)
+        {
+            case ConversationState.Ready:
+                stateColor = defaultColor;
+                statusMessage = "Ready";
+                break;
+
+            case ConversationState.Recording:
+                stateColor = recordingColor;
+                statusMessage = "Recording...";
+                break;
+
+            case ConversationState.Processing:
+                stateColor = processingColor;
+                statusMessage = "Processing...";
+                break;
+
+            case ConversationState.Speaking:
+                stateColor = speakingColor;
+                statusMessage = "Speaking...";
+                break;
+        }
+
+        // Update renderer color
         if (avatarRenderer != null && avatarRenderer.material != null)
         {
-            avatarRenderer.material.color = color;
+            avatarRenderer.material.color = stateColor;
         }
+
+        // Update status text if available
+        if (statusText != null)
+        {
+            statusText.text = statusMessage;
+        }
+    }
+
+    // Show a temporary message above the avatar (if statusText is assigned)
+    private void ShowTemporaryMessage(string message)
+    {
+        if (statusText != null)
+        {
+            StartCoroutine(FlashMessage(message));
+        }
+    }
+
+    private IEnumerator FlashMessage(string message)
+    {
+        string originalText = statusText.text;
+        statusText.text = message;
+
+        yield return new WaitForSeconds(1.5f);
+
+        // Only restore text if it hasn't been changed by other processes
+        if (statusText.text == message)
+        {
+            statusText.text = originalText;
+        }
+    }
+
+    // Event Handlers
+    private void HandleLLMResponse(string response)
+    {
+        Debug.Log("LLM response received, transitioning to Speaking state");
+        currentState = ConversationState.Speaking;
+        UpdateVisualState();
+    }
+
+    private void HandleLLMError(string error)
+    {
+        Debug.LogError("LLM error: " + error);
+        currentState = ConversationState.Ready;
+        UpdateVisualState();
+        ShowTemporaryMessage("Error: Try again");
+    }
+
+    // Called when speech synthesis completes
+    private void HandleSpeechCompleted()
+    {
+        Debug.Log("Speech completed, returning to Ready state");
+        currentState = ConversationState.Ready;
+        UpdateVisualState();
     }
 
     // REST API Call using the converted WAV stream buffer
@@ -315,21 +441,35 @@ public class STT_HF_OpenAI : MonoBehaviour
             SpeechToTextData sttResponse = JsonUtility.FromJson<SpeechToTextData>(responseText);
 
             // Extract the "Content" section, text
-            Debug.Log("Transcribed text: " + sttResponse.text);
+            string transcribedText = sttResponse.text?.Trim();
+            Debug.Log("Transcribed text: " + transcribedText);
 
             // Send directly to LLM component
-            if (llmGroq != null && !string.IsNullOrEmpty(sttResponse.text))
+            if (llmGroq != null && !string.IsNullOrEmpty(transcribedText))
             {
-                llmGroq.TextToLLM(sttResponse.text);
+                llmGroq.TextToLLM(transcribedText);
+                // State will be updated via event handlers
             }
             else
             {
                 Debug.LogWarning("Cannot send text to LLM: Component is missing or text is empty.");
+                // Reset state if we couldn't process
+                currentState = ConversationState.Ready;
+                UpdateVisualState();
+
+                if (string.IsNullOrEmpty(transcribedText))
+                {
+                    ShowTemporaryMessage("No speech detected");
+                }
             }
         }
         else
         {
-            Debug.LogError("API request failed: " + request.error);
+            Debug.LogError("STT API Request failed: " + request.error);
+            // Reset state on error
+            currentState = ConversationState.Ready;
+            UpdateVisualState();
+            ShowTemporaryMessage("STT Error");
         }
     }
 
@@ -338,5 +478,20 @@ public class STT_HF_OpenAI : MonoBehaviour
     public class SpeechToTextData
     {
         public string text;
+    }
+
+    // Clean up event subscriptions
+    private void OnDestroy()
+    {
+        if (llmGroq != null)
+        {
+            llmGroq.OnLLMResponseReceived -= HandleLLMResponse;
+            llmGroq.OnLLMError -= HandleLLMError;
+
+            if (llmGroq.ttsSFSimba != null)
+            {
+                llmGroq.ttsSFSimba.OnSpeechCompleted -= HandleSpeechCompleted;
+            }
+        }
     }
 }
