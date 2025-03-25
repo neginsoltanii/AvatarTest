@@ -141,6 +141,7 @@ PlayerSettings:
   tvOSBundleVersion: 1.0
   bundleVersion: 0.1.0
   preloadedAssets:
+  - {fileID: 0}
   - {fileID: 11400000, guid: 0fa88d552448f4c3ea8370504732ad2e, type: 2}
   metroInputSource: 0
   wsaTransparentSwapchain: 0
@@ -917,7 +918,7 @@ PlayerSettings:
   hmiLogStartupTiming: 0
   hmiCpuConfiguration: 
   apiCompatibilityLevel: 6
-  activeInputHandler: 1
+  activeInputHandler: 2
   windowsGamepadBackendHint: 0
   cloudProjectId: 1949f5bb-f288-40c4-8197-dffe59f17587
   framebufferDepthMemorylessMode: 0

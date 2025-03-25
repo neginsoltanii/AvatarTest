@@ -5591,6 +5591,7 @@ GameObject:
   - component: {fileID: 1093092964}
   - component: {fileID: 1093092963}
   - component: {fileID: 1093092966}
+  - component: {fileID: 1093092967}
   m_Layer: 0
   m_Name: AI Sphere
   m_TagString: Untagged
@@ -5879,8 +5880,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bee3edb19906d4e64bd07e223a343b25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  SPEECHIFY_API_KEY: LbRmdV89to-0-QKnQvhus-4O9BOJ5Sm7A7lgdoIhrIU=
-  selectVoice: 30
+  OPENAI_API_KEY: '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 '
+  selectVoice: 0
+  avatarRenderer: {fileID: 1093092956}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  speakingColor: {r: 0, g: 0, b: 1, a: 1}
 --- !u!114 &1093092964
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5893,14 +5897,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 588842e74e3c0473f827f390f3ca86dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  HF_INF_API_KEY: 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
-  llmGroq: {fileID: 1093092965}
+  OPENAI_API_KEY: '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 '
+  llmOpenAI: {fileID: 1093092965}
   avatarRenderer: {fileID: 1093092956}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
   recordingColor: {r: 0, g: 1, b: 0, a: 1}
   processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  speakingColor: {r: 0, g: 0, b: 1, a: 1}
-  defaultColor: {r: 1, g: 0, b: 0, a: 1}
-  statusText: {fileID: 0}
 --- !u!114 &1093092965
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5913,9 +5915,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dd182af07be847448f8d4a8465a8af7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  apiKey: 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
+  OPENAI_API_KEY: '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 '
   selectedModel: 0
-  ttsSFSimba: {fileID: 1093092963}
+  ttsOpenAI: {fileID: 1093092963}
   shortResponse: 0
   whoAmI: a helpful AI consultant
   context: You speak very short, concise, blunt, a bit rude and sarcastic. Keep it
@@ -5931,6 +5933,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6decf432d5b054e44b8841ffa01f5717, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1093092967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1093092954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53064777b097645778306b4024abb566, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &1098054124
@@ -9296,19 +9310,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.6936447
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0.7203173
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -9316,7 +9330,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: -92.161
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
