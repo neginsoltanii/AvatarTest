@@ -224,6 +224,8 @@ public class LLM_OpenAI : MonoBehaviour
 {
     [SerializeField] private string OPENAI_API_KEY;
     const string API_URI = "https://api.openai.com/v1/chat/completions";
+    public string GetAPIKey() => OPENAI_API_KEY;
+
 
     private enum LLMModel { gpt_3_5_turbo, gpt_4, gpt_4o }
     [SerializeField] private LLMModel selectedModel;
