@@ -5,9 +5,12 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Controller.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/EyeGaze.unity
+    guid: c3727bc278bcf4ca8a6acc6cdda811e7
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 45872f4a83bd64bf09467de6b77bc277,
       type: 2}

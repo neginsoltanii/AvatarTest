@@ -5898,13 +5898,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 588842e74e3c0473f827f390f3ca86dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  OPENAI_API_KEY: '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 '
-  llmOpenAI: {fileID: 1093092965}
-  avatarRenderer: {fileID: 1093092956}
-  sttStateText: {fileID: 0}
-  defaultColor: {r: 1, g: 1, b: 1, a: 1}
-  recordingColor: {r: 0, g: 1, b: 0, a: 1}
-  processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
 --- !u!114 &1093092965
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5922,8 +5915,7 @@ MonoBehaviour:
   ttsOpenAI: {fileID: 1093092963}
   shortResponse: 0
   whoAmI: a helpful AI consultant
-  context: You speak very short, concise, blunt, a bit rude and sarcastic. Keep it
-    very very short
+  context: Be helpful and polite, friendly, human manner
   closedContext: 1
 --- !u!114 &1093092966
 MonoBehaviour:
