@@ -6359,8 +6359,7 @@ MonoBehaviour:
   ttsOpenAI: {fileID: 1093092963}
   shortResponse: 0
   whoAmI: a helpful AI consultant
-  context: You speak very short, concise, blunt, a bit rude and sarcastic. Keep it
-    very very short
+  context: Be helpful and polite, friendly, human manner
   closedContext: 1
 --- !u!114 &1093092966
 MonoBehaviour:
@@ -6408,6 +6407,13 @@ MonoBehaviour:
   recordingColor: {r: 0, g: 1, b: 0, a: 1}
   processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   gazeActivationTime: 1
+  silenceThreshold: 3
+  cooldownAfterResponse: 3
+  initialSilenceGrace: 0.5
+  audioThreshold: 0.01
+  gazeTimerIndicator: {fileID: 0}
+  silenceIndicator: {fileID: 0}
+  stateIndicator: {fileID: 0}
 --- !u!1 &1098054124
 GameObject:
   m_ObjectHideFlags: 0
@@ -12450,6 +12456,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: EyeInteractable
+      objectReference: {fileID: 0}
+    - target: {fileID: 7556634905129849647, guid: 549802df2943b4cad84db6bf7c63dec0,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
