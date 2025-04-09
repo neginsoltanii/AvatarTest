@@ -59,7 +59,7 @@ public class FlagQuizManager : MonoBehaviour
     {
         DataFlagManager.DataFlag dflag = dataFlagManager.quizFlags[flagIndex];
 
-        colorsUI[0].color = dflag.colors[0];
+        colorsUI[0].color = dflag.colors[0]; // new Color(dflag.colors[0].red, dflag.colors[0].green, dflag.colors[0].blue);
         colorsUI[1].color = dflag.colors[1];
         colorsUI[2].color = dflag.colors[2];
 
