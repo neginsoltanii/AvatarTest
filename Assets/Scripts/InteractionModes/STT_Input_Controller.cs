@@ -83,8 +83,9 @@ public class STT_Input_Controller : STT_OpenAI
 {
     [SerializeField] private FlagQuizManager flagQuizManager; // Reference to our quiz manager
     private bool wasButtonPressedLastFrame = false;
+    private bool isInQuizMode = true; // Flag to determine if we're in quiz or casual conversation mode
 
-    private void Start()
+    protected override void Start()
     {
         base.Start(); // Call the base class Start method
 
@@ -159,15 +160,13 @@ public class STT_Input_Controller : STT_OpenAI
                 // Log transcribed text
                 Debug.Log("Transcribed: " + stt.text);
 
-                // Option 1: Let the quiz manager handle the agent triggering
-                if (flagQuizManager != null)
+                // Always send the transcribed text directly to LLM
+                llmOpenAI.TextToLLM(stt.text);
+
+                // Optionally notify the quiz manager that the agent has been triggered
+                if (flagQuizManager != null && isInQuizMode)
                 {
                     flagQuizManager.TriggerAgent();
-                }
-                // Option 2: Send the transcribed text directly to LLM (keeping original behavior)
-                else
-                {
-                    llmOpenAI.TextToLLM(stt.text);
                 }
             }
         }
@@ -180,14 +179,21 @@ public class STT_Input_Controller : STT_OpenAI
         UpdateVisualState();
     }
 
-    // This handles the agent finishing speech without overriding
+    // This handles the agent finishing speech
     private void OnAgentFinishedSpeaking()
     {
         // Notify the flag quiz manager that the agent has finished speaking
-        if (flagQuizManager != null)
+        if (flagQuizManager != null && isInQuizMode)
         {
             flagQuizManager.OnAgentFinishedSpeaking();
         }
+    }
+
+    // Add method to toggle between quiz mode and casual conversation mode
+    public void ToggleQuizMode(bool quizMode)
+    {
+        isInQuizMode = quizMode;
+        Debug.Log("Quiz mode set to: " + isInQuizMode);
     }
 
     private void OnDestroy()
