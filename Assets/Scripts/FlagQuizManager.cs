@@ -33,9 +33,9 @@ public class FlagQuizManager : MonoBehaviour
 
     private int currentClueIndex = 0;
     private bool agentHasResponded = false;
-    private GameObject selectedOption = null;
+    //private GameObject selectedOption = null;
     private int totalCluesProvided = 0;
-    private bool isProcessingOptionSelection = false; // Flag to prevent recursion
+    //private bool isProcessingOptionSelection = false; // Flag to prevent recursion
 
     private void Start()
     {
@@ -48,7 +48,6 @@ public class FlagQuizManager : MonoBehaviour
         ShowCurrentContent();
         nextButton.SetActive(false);
         nextFlagButton.SetActive(false);
-        //doneButton.SetActive(false);
         optionsPanel.SetActive(false);
 
         if (correctFeedbackPanel != null) correctFeedbackPanel.SetActive(false);
@@ -59,9 +58,11 @@ public class FlagQuizManager : MonoBehaviour
     {
         DataFlagManager.DataFlag dflag = dataFlagManager.quizFlags[flagIndex];
 
-        colorsUI[0].color = dflag.colors[0]; // new Color(dflag.colors[0].red, dflag.colors[0].green, dflag.colors[0].blue);
-        colorsUI[1].color = dflag.colors[1];
-        colorsUI[2].color = dflag.colors[2];
+
+
+        colorsUI[0].color = new Color(dflag.colors[0].r, dflag.colors[0].g, dflag.colors[0].b, 1f);
+        colorsUI[1].color = new Color(dflag.colors[1].r, dflag.colors[1].g, dflag.colors[1].b, 1f);
+        colorsUI[2].color = new Color(dflag.colors[2].r, dflag.colors[2].g, dflag.colors[2].b, 1f);
 
         flagPatternUI.sprite = dflag.flagPattern;
         flagDetailsUI.sprite = dflag.flagDetails;
@@ -96,10 +97,9 @@ public class FlagQuizManager : MonoBehaviour
 
         if (nextButton != null) nextButton.SetActive(false);
         if (nextFlagButton != null) nextFlagButton.SetActive(false);
-        //if (doneButton != null) doneButton.SetActive(false);
 
-        // Reset selection state when moving to a new panel
-        selectedOption = null;
+        //// Reset selection state when moving to a new panel
+        //selectedOption = null;
     }
 
     public void TriggerAgent()
@@ -128,15 +128,6 @@ public class FlagQuizManager : MonoBehaviour
 
         if (isLastClue)
         {
-            //if (doneButton != null)
-            //{
-            //    doneButton.SetActive(true);
-            //    Toggle doneToggle = doneButton.GetComponentInChildren<Toggle>();
-            //    if (doneToggle != null)
-            //    {
-            //        doneToggle.interactable = (selectedOption != null);
-            //    }
-            //}
 
             
             foreach (GameObject option in optionButtons)
@@ -169,42 +160,7 @@ public class FlagQuizManager : MonoBehaviour
         ShowCurrentContent();
     }
 
-    //public void OnDoneClicked()
-    //{
 
-
-    //    ////////////
-    //    if (selectedOption == null)
-    //    {
-    //        Debug.LogWarning("OnDoneClicked called but no option selected");
-    //        return;
-    //    }
-
-    //    Debug.Log("OnDoneClicked called with selected option: " + selectedOption.name);
-
-    //    bool isCorrect = selectedOption.GetComponent<CorrectAnswerMarker>() != null;
-
-    //    if (isCorrect)
-    //    {
-    //        Debug.Log("Correct answer!");
-    //        if (correctFeedbackPanel != null)
-    //            correctFeedbackPanel.SetActive(true);
-    //    }
-    //    else
-    //    {
-    //        Debug.Log("Incorrect answer!");
-    //        if (incorrectFeedbackPanel != null)
-    //            incorrectFeedbackPanel.SetActive(true);
-    //    }
-
-    //    if (optionsPanel != null)
-    //        optionsPanel.SetActive(false);
-
-    //    if (doneButton != null)
-    //        doneButton.SetActive(false);
-
-    //    StartCoroutine(ResetAfterDelay(3.0f));
-    //}
 
     public void SelectOption(int clickedOption)
     {
@@ -230,26 +186,6 @@ public class FlagQuizManager : MonoBehaviour
     }
 
 
-    //public void OnNextFlagClicked()
-    //{
-    //    // First, hide both feedback panels
-    //    if (correctFeedbackPanel != null) correctFeedbackPanel.SetActive(false);
-    //    if (incorrectFeedbackPanel != null) incorrectFeedbackPanel.SetActive(false);
-
-    //    // Increment flag index
-    //    currentDataFlagIndex++;
-
-    //    // Check if we've gone through all flags
-    //    if (currentDataFlagIndex >= dataFlagManager.quizFlags.Count)
-    //    {
-    //        // Reset or end
-    //        currentDataFlagIndex = 0;
-    //        Debug.Log("Completed all flags, starting over");
-    //    }
-
-    //    LoadNextFlagData(currentDataFlagIndex);
-    //    ResetGame();
-    //}
 
     public void OnNextFlagClicked()
     {
@@ -266,8 +202,7 @@ public class FlagQuizManager : MonoBehaviour
 
         InitializePanels();
 
-        // Reset game state without calling ShowCurrentContent
-        //ResetGameForNextFlag();
+
     }
 
     private void ResetGameForNextFlag()
@@ -313,78 +248,6 @@ public class FlagQuizManager : MonoBehaviour
         nextFlagButton.SetActive(false);
     }
 
-
-    //public void SelectOption(GameObject option)
-    //{
-    //    // Prevent recursion
-    //    if (isProcessingOptionSelection) return;
-    //    isProcessingOptionSelection = true;
-
-    //    Debug.Log("Option selected: " + option.name);
-
-    //    if (selectedOption != null && selectedOption != option)
-    //    {
-    //        // Just update visuals, don't modify toggle state with listeners
-    //        UpdateButtonVisuals(selectedOption, false);
-
-    //        // Manually set the toggle state without triggering events
-    //        Toggle previousToggle = selectedOption.GetComponent<Toggle>();
-    //        if (previousToggle != null)
-    //        {
-    //            bool oldState = previousToggle.isOn;
-    //            previousToggle.onValueChanged.SetPersistentListenerState(0, UnityEngine.Events.UnityEventCallState.Off);
-    //            previousToggle.isOn = false;
-    //            previousToggle.onValueChanged.SetPersistentListenerState(0, UnityEngine.Events.UnityEventCallState.RuntimeOnly);
-    //        }
-    //    }
-
-    //    selectedOption = option;
-
-    //    // Update visuals
-    //    UpdateButtonVisuals(selectedOption, true);
-
-    //    // Ensure toggle is on
-    //    Toggle toggle = selectedOption.GetComponent<Toggle>();
-    //    if (toggle != null && !toggle.isOn)
-    //    {
-    //        toggle.onValueChanged.SetPersistentListenerState(0, UnityEngine.Events.UnityEventCallState.Off);
-    //        toggle.isOn = true;
-    //        toggle.onValueChanged.SetPersistentListenerState(0, UnityEngine.Events.UnityEventCallState.RuntimeOnly);
-    //    }
-
-    //    // Activate and enable the Done button when an option is selected
-    //    if (doneButton != null)
-    //    {
-    //        doneButton.SetActive(true);
-    //        Toggle doneToggle = doneButton.GetComponentInChildren<Toggle>();
-    //        if (doneToggle != null)
-    //        {
-    //            doneToggle.interactable = true;
-    //        }
-    //    }
-
-    //    isProcessingOptionSelection = false;
-    //}
-
-
-    //private void UpdateButtonVisuals(GameObject button, bool selected)
-    //{
-    //    if (button == null) return;
-
-    //    // Update visuals
-    //    Image[] images = button.GetComponentsInChildren<Image>();
-    //    foreach (Image img in images)
-    //    {
-    //        if (img.transform == button.transform) continue;
-    //        img.color = selected ? new Color(0.2f, 0.8f, 0.2f) : Color.white;
-    //    }
-
-    //    TextMeshProUGUI[] texts = button.GetComponentsInChildren<TextMeshProUGUI>();
-    //    foreach (TextMeshProUGUI text in texts)
-    //    {
-    //        text.color = selected ? Color.white : Color.black;
-    //    }
-    //}
 
     private IEnumerator ResetAfterDelay(float delay)
     {
