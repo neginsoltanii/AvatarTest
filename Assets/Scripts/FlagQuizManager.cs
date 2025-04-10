@@ -37,6 +37,8 @@ public class FlagQuizManager : MonoBehaviour
     private int totalCluesProvided = 0;
     //private bool isProcessingOptionSelection = false; // Flag to prevent recursion
 
+    private bool agentIsSpeaking = false;
+
     private void Start()
     {
         InitializePanels();
@@ -93,7 +95,6 @@ public class FlagQuizManager : MonoBehaviour
 
         agentHasResponded = false;
 
-        // TODO: Put a text showing the agent status (like in the sphere's color)
 
         if (nextButton != null) nextButton.SetActive(false);
         if (nextFlagButton != null) nextFlagButton.SetActive(false);
@@ -112,6 +113,12 @@ public class FlagQuizManager : MonoBehaviour
             totalCluesProvided++;
             string message = "The user is describing a flag. This is clue number " + totalCluesProvided;
             llmComponent.TextToLLM(message);
+
+            // Set the speaking flag
+            agentIsSpeaking = true;
+
+            // Disable next button while agent is speaking
+            DisableNextButton();
         }
         else
         {
@@ -119,17 +126,43 @@ public class FlagQuizManager : MonoBehaviour
         }
     }
 
+    private void DisableNextButton()
+    {
+        if (nextButton != null)
+        {
+            Toggle nextToggle = nextButton.GetComponentInChildren<Toggle>();
+            if (nextToggle != null)
+            {
+                nextToggle.interactable = false;
+            }
+        }
+    }
+
+    private void EnableNextButton()
+    {
+        if (nextButton != null && agentHasResponded)
+        {
+            nextButton.SetActive(true);
+            Toggle nextToggle = nextButton.GetComponentInChildren<Toggle>();
+            if (nextToggle != null)
+            {
+                nextToggle.interactable = true;
+            }
+        }
+    }
+
     public void OnAgentFinishedSpeaking()
     {
         Debug.Log("Agent finished speaking");
         agentHasResponded = true;
+        agentIsSpeaking = false;  // Clear the speaking flag
+
 
         bool isLastClue = (currentClueIndex == contentPanels.Length - 1);
 
         if (isLastClue)
         {
 
-            
             foreach (GameObject option in optionButtons)
             {
                 Toggle toggle = option.GetComponent<Toggle>();
@@ -142,14 +175,15 @@ public class FlagQuizManager : MonoBehaviour
         }
         else
         {
-            if (nextButton != null)
-                nextButton.SetActive(true);
+            //if (nextButton != null)
+            //    nextButton.SetActive(true);
+            EnableNextButton();  // Use the new method to enable the button
         }
     }
 
     public void OnNextClicked()
     {
-        if (!agentHasResponded) return;
+        if (!agentHasResponded || agentIsSpeaking) return;
 
         currentClueIndex++;
         if (currentClueIndex >= contentPanels.Length)
@@ -205,86 +239,80 @@ public class FlagQuizManager : MonoBehaviour
 
     }
 
-    private void ResetGameForNextFlag()
+
+    //public void SetAgentSpeakingState(bool isSpeaking)
+    //{
+    //    // Only take action if the state is changing
+    //    if (agentIsSpeaking != isSpeaking)
+    //    {
+    //        agentIsSpeaking = isSpeaking;
+
+    //        // If starting to speak, disable the next button
+    //        if (isSpeaking)
+    //        {
+    //            DisableNextButton();
+    //        }
+    //        // If finished speaking and has responded, enable the next button
+    //        else if (agentHasResponded)
+    //        {
+    //            bool isLastClue = (currentClueIndex == contentPanels.Length - 1);
+    //            if (!isLastClue)
+    //            {
+    //                EnableNextButton();
+    //            }
+    //        }
+    //    }
+    //}
+
+    public void SetAgentBusyState(bool isBusy)
     {
-        // Reset state variables
-        currentClueIndex = 0;
-        totalCluesProvided = 0;
-        agentHasResponded = false;
-
-        // Hide feedback panels again (to be extra safe)
-        if (correctFeedbackPanel != null) correctFeedbackPanel.SetActive(false);
-        if (incorrectFeedbackPanel != null) incorrectFeedbackPanel.SetActive(false);
-
-        // Reset option toggles
-        foreach (GameObject option in optionButtons)
+        // Only take action if the state is changing
+        if (agentIsSpeaking != isBusy)
         {
-            if (option != null)
+            agentIsSpeaking = isBusy;
+
+            // If agent is busy (speaking or processing), disable the next button
+            if (isBusy)
             {
-                Toggle toggle = option.GetComponent<Toggle>();
-                if (toggle != null)
+                DisableNextButton();
+            }
+            // If finished and has responded, enable the next button
+            else if (agentHasResponded)
+            {
+                bool isLastClue = (currentClueIndex == contentPanels.Length - 1);
+                if (!isLastClue)
                 {
-                    toggle.isOn = false;
-                    toggle.interactable = true;
+                    EnableNextButton();
                 }
             }
         }
-
-        // Manually handle content panels without calling ShowCurrentContent
-        foreach (GameObject panel in contentPanels)
-        {
-            if (panel != null)
-                panel.SetActive(false);
-        }
-
-        if (currentClueIndex < contentPanels.Length && contentPanels[currentClueIndex] != null)
-        {
-            contentPanels[currentClueIndex].SetActive(true);
-        }
-
-        // Hide all navigation and options
-        optionsPanel.SetActive(false);
-        nextButton.SetActive(false);
-        nextFlagButton.SetActive(false);
     }
 
 
-    private IEnumerator ResetAfterDelay(float delay)
-    {
-        yield return new WaitForSeconds(delay);
+    //private void ResetGame()
+    //{
+    //    currentClueIndex = 0;
+    //    totalCluesProvided = 0;
+    //    agentHasResponded = false;
 
-        if (correctFeedbackPanel != null) correctFeedbackPanel.SetActive(false);
-        if (incorrectFeedbackPanel != null) incorrectFeedbackPanel.SetActive(false);
+    //    if (correctFeedbackPanel != null) correctFeedbackPanel.SetActive(false);
+    //    if (incorrectFeedbackPanel != null) incorrectFeedbackPanel.SetActive(false);
 
-        ResetGame();
-    }
-
-
-
-    private void ResetGame()
-    {
-        currentClueIndex = 0;
-        totalCluesProvided = 0;
-        agentHasResponded = false;
-
-        if (correctFeedbackPanel != null) correctFeedbackPanel.SetActive(false);
-        if (incorrectFeedbackPanel != null) incorrectFeedbackPanel.SetActive(false);
-
-        // Reset option toggles
-        foreach (GameObject option in optionButtons)
-        {
-            if (option != null)
-            {
-                Toggle toggle = option.GetComponent<Toggle>();
-                if (toggle != null)
-                {
-                    toggle.isOn = false;
-                    toggle.interactable = true;
-                }
-            }
-        }
-        ShowCurrentContent();
-    }
+    //    // Reset option toggles
+    //    foreach (GameObject option in optionButtons)
+    //    {
+    //        if (option != null)
+    //        {
+    //            Toggle toggle = option.GetComponent<Toggle>();
+    //            if (toggle != null)
+    //            {
+    //                toggle.isOn = false;
+    //                toggle.interactable = true;
+    //            }
+    //        }
+    //    }
+    //    ShowCurrentContent();
+    //}
 
 
     public void ForceNextPanel()

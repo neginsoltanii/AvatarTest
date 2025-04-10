@@ -1,8 +1,6 @@
 
-
 using TMPro;
 using UnityEngine;
-//using TMPro;
 
 
 public interface I_STT
@@ -94,3 +92,4 @@ public abstract class STT_OpenAI : MonoBehaviour, I_STT
     [System.Serializable]
     public class SpeechToTextData { public string text; }
 }
+

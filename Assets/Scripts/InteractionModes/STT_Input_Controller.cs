@@ -1,6 +1,4 @@
 
-
-
 using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.Networking;
@@ -49,6 +47,39 @@ public class STT_Input_Controller : STT_OpenAI
         {
             wasButtonPressedLastFrame = false;
         }
+
+        //// Check if TTS is speaking and update FlagQuizManager
+        //if (flagQuizManager != null && isInQuizMode && llmOpenAI != null && llmOpenAI.ttsOpenAI != null)
+        //{
+        //    bool isSpeaking = llmOpenAI.ttsOpenAI.IsSpeaking;
+        //    flagQuizManager.SetAgentSpeakingState(isSpeaking);
+
+        //    // Update state text if speaking
+        //    if (isSpeaking && stateText != null)
+        //    {
+        //        stateText.text = "Speaking...";
+        //    }
+        //}
+
+        // Check if agent is busy and update FlagQuizManager
+        if (flagQuizManager != null && isInQuizMode && llmOpenAI != null)
+        {
+            // Combined check for any busy state (processing or speaking)
+            bool isBusy = currentState == ConversationState.Processing ||
+                          llmOpenAI.IsProcessing ||
+                          (llmOpenAI.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking);
+
+            // Update the flag quiz manager with the busy state
+            flagQuizManager.SetAgentBusyState(isBusy);
+
+            // Update state text based on the specific state
+            if (stateText != null && llmOpenAI.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking)
+            {
+                stateText.text = "Speaking...";
+            }
+        }
+
+
     }
 
     private void StartSpeaking()
@@ -64,6 +95,13 @@ public class STT_Input_Controller : STT_OpenAI
         wavObject.ConvertClipToWav(audioSource.clip);
         currentState = ConversationState.Processing;
         UpdateVisualState();
+
+        // Notify the flag quiz manager that the agent is processing
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(true);
+        }
+
         StartCoroutine(UploadAndTranscribe());
     }
 
@@ -112,6 +150,7 @@ public class STT_Input_Controller : STT_OpenAI
         // Notify the flag quiz manager that the agent has finished speaking
         if (flagQuizManager != null && isInQuizMode)
         {
+            //flagQuizManager.SetAgentSpeakingState(false);
             flagQuizManager.OnAgentFinishedSpeaking();
         }
     }
