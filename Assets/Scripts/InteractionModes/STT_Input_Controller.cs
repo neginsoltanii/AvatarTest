@@ -31,7 +31,13 @@ public class STT_Input_Controller : STT_OpenAI
             // Detect fresh press
             if (isBPressed && !wasButtonPressedLastFrame)
             {
-                if (currentState == ConversationState.Ready)
+                // Only allow starting to speak if the agent is ready
+                // (not processing, not speaking, and in Ready state)
+                bool agentIsBusy = currentState == ConversationState.Processing ||
+                                  (llmOpenAI != null && llmOpenAI.IsProcessing) ||
+                                  (llmOpenAI != null && llmOpenAI.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking);
+
+                if (currentState == ConversationState.Ready && !agentIsBusy)
                 {
                     StartSpeaking();
                 }
