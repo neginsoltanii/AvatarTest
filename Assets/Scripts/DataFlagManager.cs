@@ -16,6 +16,9 @@ public class DataFlagManager : MonoBehaviour
         public Sprite flagPattern;
         public Sprite flagDetails;
         public int correctOption;
+        public string patternDescription;
+        public string detailsDescription;
+        public string factDescription;
         public string[] options = new string[4]
         {
             "Option 1",

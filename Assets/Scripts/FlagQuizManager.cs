@@ -413,6 +413,9 @@ public class FlagQuizManager : MonoBehaviour
     public List<Image> colorsUI;
     public Image flagPatternUI;
     public Image flagDetailsUI;
+    public TMP_Text patternDescriptionText;
+    public TMP_Text detailsDescriptionText;
+    public TMP_Text factDescriptionText;
     public List<TMP_Text> optionsUI;
 
 
@@ -517,6 +520,11 @@ public class FlagQuizManager : MonoBehaviour
         colorsUI[2].color = new Color(dflag.colors[2].r, dflag.colors[2].g, dflag.colors[2].b, 1f);
         flagPatternUI.sprite = dflag.flagPattern;
         flagDetailsUI.sprite = dflag.flagDetails;
+        patternDescriptionText.text = dflag.patternDescription;
+        detailsDescriptionText.text = dflag.detailsDescription;
+        factDescriptionText.text = dflag.factDescription;
+
+
         optionsUI[0].text = dflag.options[0];
         optionsUI[1].text = dflag.options[1];
         optionsUI[2].text = dflag.options[2];
