@@ -5599,7 +5599,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!135 &1093092955
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -5970,6 +5970,7 @@ MonoBehaviour:
   defaultColor: {r: 1, g: 1, b: 1, a: 1}
   recordingColor: {r: 0, g: 1, b: 0, a: 1}
   processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  stateText: {fileID: 0}
 --- !u!1 &1098054124
 GameObject:
   m_ObjectHideFlags: 0

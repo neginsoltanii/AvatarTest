@@ -19,6 +19,7 @@ TagManager:
   - QDSUITextInputField
   - QDSUIToggleCheckboxRadio
   - QDSUISection
+  - AIAgent
   layers:
   - Default
   - TransparentFX

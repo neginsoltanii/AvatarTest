@@ -11,6 +11,10 @@ public class STT_Input_EyeGaze : STT_OpenAI
     [SerializeField] private float initialSilenceGrace = 0.5f; // Grace period after starting recording
     [SerializeField] private float audioThreshold = 0.01f; // Sound level threshold to detect speech
 
+    [Header("Flag Quiz Integration")]
+    [SerializeField] private FlagQuizManager flagQuizManager; // Reference to quiz manager
+    [SerializeField] private bool isInQuizMode = true; // Flag for quiz mode
+
     // Visual feedback for debugging without console
     [SerializeField] private GameObject gazeTimerIndicator;
     [SerializeField] private GameObject silenceIndicator;
@@ -25,6 +29,9 @@ public class STT_Input_EyeGaze : STT_OpenAI
     private bool isCoolingDown = false;
     private float[] micSampleBuffer = new float[64]; // For detecting audio levels
 
+    // Added state tracking for quiz integration
+    private bool isProcessingInput = false;
+
     protected override void Start()
     {
         base.Start();
@@ -38,6 +45,7 @@ public class STT_Input_EyeGaze : STT_OpenAI
             if (avatarObject.GetComponent<EyeInteractable>() == null)
             {
                 avatarObject.AddComponent<EyeInteractable>();
+                Debug.Log("Added EyeInteractable component to avatar");
             }
 
             // Add Rigidbody if needed
@@ -46,6 +54,7 @@ public class STT_Input_EyeGaze : STT_OpenAI
                 Rigidbody rb = avatarObject.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
                 rb.useGravity = false;
+                Debug.Log("Added Rigidbody component to avatar");
             }
 
             // Add Collider if needed
@@ -54,10 +63,12 @@ public class STT_Input_EyeGaze : STT_OpenAI
                 if (avatarObject.name.ToLower().Contains("sphere"))
                 {
                     avatarObject.AddComponent<SphereCollider>();
+                    Debug.Log("Added SphereCollider to avatar");
                 }
                 else
                 {
                     avatarObject.AddComponent<BoxCollider>();
+                    Debug.Log("Added BoxCollider to avatar");
                 }
             }
         }
@@ -68,7 +79,7 @@ public class STT_Input_EyeGaze : STT_OpenAI
         // Subscribe to the speech completed event
         if (llmOpenAI != null && llmOpenAI.ttsOpenAI != null)
         {
-            llmOpenAI.ttsOpenAI.OnSpeechCompleted += OnSpeechFinished;
+            llmOpenAI.ttsOpenAI.OnSpeechCompleted += OnAgentFinishedSpeaking;
         }
     }
 
@@ -112,6 +123,19 @@ public class STT_Input_EyeGaze : STT_OpenAI
 
     private void Update()
     {
+        // Update the flag quiz manager with current agent state
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            bool isBusy = IsAgentBusy() || isProcessingInput;
+            flagQuizManager.SetAgentBusyState(isBusy);
+
+            // Update state text if speaking
+            if (stateText != null && llmOpenAI != null && llmOpenAI.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking)
+            {
+                stateText.text = "Speaking...";
+            }
+        }
+
         // Handle cooldown after response finished
         if (isCoolingDown)
         {
@@ -171,8 +195,8 @@ public class STT_Input_EyeGaze : STT_OpenAI
                     // Accumulate gaze time
                     gazeTimer += Time.deltaTime;
 
-                    // Start recording after sustained gaze
-                    if (currentState == ConversationState.Ready && gazeTimer >= gazeActivationTime)
+                    // Only start recording if agent isn't busy and we're in the Ready state
+                    if (currentState == ConversationState.Ready && !IsAgentBusy() && gazeTimer >= gazeActivationTime)
                     {
                         StartSpeaking();
                     }
@@ -188,6 +212,10 @@ public class STT_Input_EyeGaze : STT_OpenAI
                         // No longer automatically stop recording when looking away
                     }
                 }
+            }
+            else
+            {
+                Debug.LogWarning("Avatar does not have EyeInteractable component attached!");
             }
         }
 
@@ -341,6 +369,15 @@ public class STT_Input_EyeGaze : STT_OpenAI
         silenceTimer = 0f;
         recordingTimer = 0f;
 
+        // Set processing flag for flag quiz manager
+        isProcessingInput = true;
+
+        // Notify the flag quiz manager that the agent is busy
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(true);
+        }
+
         // Start recording
         audioSource.clip = Microphone.Start(null, false, 30, 16000);
         currentState = ConversationState.Recording;
@@ -361,19 +398,40 @@ public class STT_Input_EyeGaze : STT_OpenAI
                 wavObject.ConvertClipToWav(audioSource.clip);
                 currentState = ConversationState.Processing;
                 UpdateVisualState();
+
+                // Notify the flag quiz manager that we're processing
+                if (flagQuizManager != null && isInQuizMode)
+                {
+                    flagQuizManager.SetAgentBusyState(true);
+                }
+
                 StartCoroutine(UploadAndTranscribe());
             }
             else
             {
                 // Too short, just reset
                 currentState = ConversationState.Ready;
+                isProcessingInput = false;
                 UpdateVisualState();
+
+                // Notify the flag quiz manager that we're no longer busy
+                if (flagQuizManager != null && isInQuizMode)
+                {
+                    flagQuizManager.SetAgentBusyState(false);
+                }
             }
         }
         else
         {
             currentState = ConversationState.Ready;
+            isProcessingInput = false;
             UpdateVisualState();
+
+            // Notify the flag quiz manager that we're no longer busy
+            if (flagQuizManager != null && isInQuizMode)
+            {
+                flagQuizManager.SetAgentBusyState(false);
+            }
         }
 
         // Reset timers
@@ -399,36 +457,128 @@ public class STT_Input_EyeGaze : STT_OpenAI
 
                 if (!string.IsNullOrEmpty(stt.text))
                 {
+                    Debug.Log("Transcribed: " + stt.text);
+
+                    // Send to LLM
                     llmOpenAI.TextToLLM(stt.text);
+
+                    // Notify the flag quiz manager that the agent has been triggered
+                    if (flagQuizManager != null && isInQuizMode)
+                    {
+                        flagQuizManager.TriggerAgent();
+                    }
                 }
                 else
                 {
+                    Debug.LogWarning("Empty transcription result");
                     currentState = ConversationState.Ready;
+                    isProcessingInput = false;
                     UpdateVisualState();
+
+                    // Notify the flag quiz manager that we're no longer busy
+                    if (flagQuizManager != null && isInQuizMode)
+                    {
+                        flagQuizManager.SetAgentBusyState(false);
+                    }
                 }
             }
             else
             {
+                Debug.LogError("STT API Request failed: " + req.error);
                 currentState = ConversationState.Ready;
+                isProcessingInput = false;
                 UpdateVisualState();
+
+                // Notify the flag quiz manager that we're no longer busy
+                if (flagQuizManager != null && isInQuizMode)
+                {
+                    flagQuizManager.SetAgentBusyState(false);
+                }
             }
         }
     }
 
-    // Use an event handler instead of overriding the method
-    private void OnSpeechFinished()
+    // Override base handler to ensure we track when LLM responds
+    public override void HandleLLMResponse(string response)
     {
+        base.HandleLLMResponse(response);
+
+        // Make sure the flag quiz manager knows we're busy
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(true);
+        }
+    }
+
+    // Override base handler to ensure we track when errors occur
+    public override void HandleLLMError(string error)
+    {
+        base.HandleLLMError(error);
+        isProcessingInput = false;
+
+        // Make sure to update the quiz manager
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(false);
+        }
+    }
+
+    // Override base handler to properly track when speech is completed
+    public override void HandleSpeechCompleted()
+    {
+        base.HandleSpeechCompleted();
+        isProcessingInput = false;
+
+        // Let the quiz manager know we're done with the entire process
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(false);
+        }
+    }
+
+    // Handle when agent finishes speaking
+    private void OnAgentFinishedSpeaking()
+    {
+        isProcessingInput = false;
+
         // Start cooldown period
         isCoolingDown = true;
         cooldownTimer = 0f;
+
+        // Notify the flag quiz manager that the agent has finished speaking
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.OnAgentFinishedSpeaking();
+        }
     }
 
-    private void OnDestroy()
+    // Add method to toggle quiz mode
+    public void ToggleQuizMode(bool quizMode)
     {
+        isInQuizMode = quizMode;
+        Debug.Log("Quiz mode set to: " + isInQuizMode);
+    }
+
+    protected override void UpdateVisualState()
+    {
+        base.UpdateVisualState();
+
+        // Additional notification to flag quiz manager after visual state update
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            bool isBusy = IsAgentBusy() || isProcessingInput;
+            flagQuizManager.SetAgentBusyState(isBusy);
+        }
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+
         // Unsubscribe from events
         if (llmOpenAI != null && llmOpenAI.ttsOpenAI != null)
         {
-            llmOpenAI.ttsOpenAI.OnSpeechCompleted -= OnSpeechFinished;
+            llmOpenAI.ttsOpenAI.OnSpeechCompleted -= OnAgentFinishedSpeaking;
         }
 
         // Clean up visual indicators
@@ -437,3 +587,6 @@ public class STT_Input_EyeGaze : STT_OpenAI
         if (stateIndicator != null) Destroy(stateIndicator);
     }
 }
+
+
+
