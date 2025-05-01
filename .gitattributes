@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+Library1/ArtifactDB filter=lfs diff=lfs merge=lfs -text
+Library1/PackageCache/**/*.dylib filter=lfs diff=lfs merge=lfs -text
+Library1/PlayerDataCache/Android/Data/data.unity3d filter=lfs diff=lfs merge=lfs -text
