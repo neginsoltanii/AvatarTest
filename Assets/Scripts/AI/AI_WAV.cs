@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class AI_WAV : MonoBehaviour
 {
-    public MemoryStream stream;                       //Global variable to store the data into
+    public MemoryStream stream;     
 
 
     //Helper functions to convert float[] mic input into a WAV byte[] buffer

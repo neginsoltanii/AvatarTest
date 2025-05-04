@@ -775,9 +775,12 @@ public class FlagQuizManager : MonoBehaviour
     public TMP_Text factDescriptionText;
     public List<TMP_Text> optionsUI;
 
-    private int currentClueIndex = 0;
-    private bool agentHasResponded = false;
-    private int totalCluesProvided = 0;
+    [Header("UXF Integration")]
+    public ExperimentController experimentController;
+
+    public int currentClueIndex = 0;
+    public bool agentHasResponded = false;
+    public int totalCluesProvided = 0;
     private bool agentIsBusy = false;
     private bool inWelcomeScreen = true;
     private int correctAnswers = 0;  // Track correct answers
@@ -856,7 +859,7 @@ public class FlagQuizManager : MonoBehaviour
         if (incorrectFeedbackPanel != null) incorrectFeedbackPanel.SetActive(false);
     }
 
-    private void ShowFinalSummary()
+    public void ShowFinalSummary()
     {
         HideGamePanels();
 
@@ -868,7 +871,7 @@ public class FlagQuizManager : MonoBehaviour
         }
     }
 
-    private void InitializePanels()
+    public void InitializePanels()
     {
         LoadNextFlagData(currentDataFlagIndex);
         ShowCurrentContent();
@@ -926,6 +929,12 @@ public class FlagQuizManager : MonoBehaviour
     public void TriggerAgent()
     {
         if (agentHasResponded || inWelcomeScreen) return;
+
+        // Record prompt time in UXF
+        if (experimentController != null)
+        {
+            experimentController.RecordCluePrompt(totalCluesProvided + 1);
+        }
 
         LLM_OpenAI llmComponent = FindObjectOfType<LLM_OpenAI>();
         if (llmComponent != null)
@@ -1011,6 +1020,12 @@ public class FlagQuizManager : MonoBehaviour
 
     public void OnAgentFinishedSpeaking()
     {
+        // Record response time in UXF
+        if (experimentController != null)
+        {
+            experimentController.RecordClueResponse(totalCluesProvided, Time.time);
+        }
+
         Debug.Log("Agent finished speaking");
         agentHasResponded = true;
         agentIsBusy = false;  // Clear the busy flag
@@ -1037,6 +1052,14 @@ public class FlagQuizManager : MonoBehaviour
 
     public void SelectOption(int clickedOption)
     {
+
+        // Record the selection in UXF
+        if (experimentController != null)
+        {
+            bool isCorrect = (clickedOption == dataFlagManager.quizFlags[currentDataFlagIndex].correctOption);
+            experimentController.RecordAnswer(clickedOption, isCorrect);
+        }
+
         // Only allow selection if agent is not busy
         if (agentIsBusy)
             return;
@@ -1080,6 +1103,12 @@ public class FlagQuizManager : MonoBehaviour
 
     public void OnNextFlagClicked()
     {
+        // Complete the current trial in UXF
+        if (experimentController != null)
+        {
+            experimentController.CompleteCurrentTrial();
+        }
+
         // Only allow proceeding if agent is not busy
         if (agentIsBusy)
             return;
