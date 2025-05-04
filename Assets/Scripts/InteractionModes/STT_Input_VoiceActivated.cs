@@ -1,272 +1,3 @@
-//using System.Collections;
-//using UnityEngine;
-//using UnityEngine.Networking;
-
-//public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
-//{
-//    [Header("Voice Activation Settings")]
-//    [SerializeField] private float activationThreshold = 0.005f; // Sound level to trigger recording
-//    [SerializeField] private float silenceThreshold = 2.0f; // Seconds of silence before ending
-//    [SerializeField] private float silenceLevel = 0.005f; // Audio level considered as silence
-//    [SerializeField] private float maxRecordingTime = 30.0f; // Maximum recording time
-
-//    [Header("Debug")]
-//    [SerializeField] private bool showDebugLogs = true; // Enable console logs
-
-//    // State variables
-//    private bool isListeningForVoice = false;
-//    private bool isRecording = false;
-//    private float silenceTimer = 0f;
-//    private float recordingTimer = 0f;
-//    private float[] listenSampleBuffer = new float[1024]; // Buffer for detecting voice
-//    private float[] silenceSampleBuffer = new float[256]; // Buffer for detecting silence
-//    private AudioClip listeningClip;
-
-//    protected override void Start()
-//    {
-//        base.Start();
-
-//        // Start listening for voice
-//        StartListeningForVoice();
-//    }
-
-//    private void OnDestroy()
-//    {
-//        // Stop any active microphone
-//        if (Microphone.IsRecording(null))
-//        {
-//            Microphone.End(null);
-//        }
-//    }
-
-//    private void Update()
-//    {
-//        // Skip if we're processing or avatar is speaking
-//        if (currentState == ConversationState.Processing ||
-//            (llmOpenAI?.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking))
-//        {
-//            if (isListeningForVoice)
-//            {
-//                StopListeningForVoice();
-//            }
-//            return;
-//        }
-
-//        // If not listening and ready, start listening
-//        if (!isListeningForVoice && currentState == ConversationState.Ready &&
-//            !(llmOpenAI?.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking))
-//        {
-//            StartListeningForVoice();
-//        }
-
-//        // If we're listening, check for voice activation
-//        if (isListeningForVoice && !isRecording && currentState == ConversationState.Ready)
-//        {
-//            CheckForVoiceActivation();
-//        }
-
-//        // If we're recording, check for silence
-//        if (isRecording && currentState == ConversationState.Recording)
-//        {
-//            recordingTimer += Time.deltaTime;
-
-//            // Stop if maximum time reached
-//            if (recordingTimer >= maxRecordingTime)
-//            {
-//                StopRecording();
-//                return;
-//            }
-
-//            CheckForSilence();
-//        }
-//    }
-
-//    private void StartListeningForVoice()
-//    {
-//        if (isListeningForVoice) return;
-
-//        listeningClip = Microphone.Start(null, true, 10, 16000);
-//        isListeningForVoice = true;
-//        if (showDebugLogs) Debug.Log("Started listening for voice activation");
-//    }
-
-//    private void StopListeningForVoice()
-//    {
-//        if (!isListeningForVoice) return;
-
-//        // Only end microphone if we're not recording
-//        if (Microphone.IsRecording(null) && !isRecording)
-//        {
-//            Microphone.End(null);
-//        }
-
-//        isListeningForVoice = false;
-//        if (showDebugLogs) Debug.Log("Stopped listening for voice");
-//    }
-
-//    private void CheckForVoiceActivation()
-//    {
-//        if (!isListeningForVoice || listeningClip == null) return;
-
-//        // Get current microphone position
-//        int micPos = Microphone.GetPosition(null);
-//        if (micPos < listenSampleBuffer.Length) return; // Wait for buffer to fill
-
-//        // Calculate start position to read from (go back by buffer length)
-//        int startPos = micPos - listenSampleBuffer.Length;
-//        if (startPos < 0) startPos += listeningClip.samples; // Handle wrap-around
-
-//        // Get the audio data directly from the clip
-//        listeningClip.GetData(listenSampleBuffer, startPos);
-
-//        // Calculate RMS (root mean square) audio level
-//        float rms = 0f;
-//        for (int i = 0; i < listenSampleBuffer.Length; i++)
-//        {
-//            rms += listenSampleBuffer[i] * listenSampleBuffer[i];
-//        }
-//        rms = Mathf.Sqrt(rms / listenSampleBuffer.Length);
-
-//        // Log audio level occasionally
-//        if (showDebugLogs && Time.frameCount % 60 == 0)
-//        {
-//            Debug.Log($"Mic RMS: {rms:F6} (activation threshold: {activationThreshold:F6})");
-//        }
-
-//        // If audio level exceeds threshold, start recording
-//        if (rms > activationThreshold && currentState == ConversationState.Ready)
-//        {
-//            StopListeningForVoice();
-//            StartRecording();
-//        }
-//    }
-
-//    private void StartRecording()
-//    {
-//        if (currentState != ConversationState.Ready) return;
-
-//        silenceTimer = 0f;
-//        recordingTimer = 0f;
-//        isRecording = true;
-
-//        audioSource.clip = Microphone.Start(null, false, (int)maxRecordingTime, 16000);
-//        currentState = ConversationState.Recording;
-//        UpdateVisualState();
-
-//        if (showDebugLogs) Debug.Log("Started recording - voice detected");
-//    }
-
-//    private void CheckForSilence()
-//    {
-//        if (!Microphone.IsRecording(null) || audioSource.clip == null) return;
-
-//        // Get current position in recording
-//        int position = Microphone.GetPosition(null);
-//        if (position < silenceSampleBuffer.Length) return;
-
-//        // Calculate buffer to read
-//        int startPosition = position - silenceSampleBuffer.Length;
-//        if (startPosition < 0) startPosition += audioSource.clip.samples;
-
-//        // Get latest audio data
-//        audioSource.clip.GetData(silenceSampleBuffer, startPosition);
-
-//        // Calculate audio level
-//        float rms = 0f;
-//        for (int i = 0; i < silenceSampleBuffer.Length; i++)
-//        {
-//            rms += silenceSampleBuffer[i] * silenceSampleBuffer[i];
-//        }
-//        rms = Mathf.Sqrt(rms / silenceSampleBuffer.Length);
-
-//        // Log audio level occasionally
-//        if (showDebugLogs && Time.frameCount % 60 == 0)
-//        {
-//            Debug.Log($"Recording RMS: {rms:F6} (silence level: {silenceLevel:F6}), Silence timer: {silenceTimer:F1}/{silenceThreshold:F1}s");
-//        }
-
-//        // Check for silence
-//        if (rms < silenceLevel)
-//        {
-//            silenceTimer += Time.deltaTime;
-
-//            // Stop recording after sustained silence
-//            if (silenceTimer >= silenceThreshold)
-//            {
-//                StopRecording();
-//            }
-//        }
-//        else
-//        {
-//            // Reset silence timer when sound is detected
-//            silenceTimer = 0f;
-//        }
-//    }
-
-//    private void StopRecording()
-//    {
-//        if (currentState != ConversationState.Recording || !isRecording) return;
-
-//        Microphone.End(null);
-
-//        if (audioSource.clip != null && audioSource.clip.length > 0)
-//        {
-//            wavObject.ConvertClipToWav(audioSource.clip);
-//            currentState = ConversationState.Processing;
-//            UpdateVisualState();
-//            StartCoroutine(ProcessAudio());
-//        }
-//        else
-//        {
-//            currentState = ConversationState.Ready;
-//            UpdateVisualState();
-//            StartListeningForVoice();
-//        }
-
-//        isRecording = false;
-//    }
-
-//    private IEnumerator ProcessAudio()
-//    {
-//        WWWForm form = new WWWForm();
-//        form.AddBinaryData("file", wavObject.stream.ToArray(), "audio.wav", "audio/wav");
-//        form.AddField("model", "whisper-1");
-
-//        using (UnityWebRequest req = UnityWebRequest.Post("https://api.openai.com/v1/audio/transcriptions", form))
-//        {
-//            req.SetRequestHeader("Authorization", "Bearer " + llmOpenAI.GetAPIKey());
-
-//            yield return req.SendWebRequest();
-
-//            if (req.result == UnityWebRequest.Result.Success)
-//            {
-//                var stt = JsonUtility.FromJson<SpeechToTextData>(req.downloadHandler.text);
-
-//                if (!string.IsNullOrEmpty(stt.text))
-//                {
-//                    llmOpenAI.TextToLLM(stt.text);
-//                }
-//                else
-//                {
-//                    // No text detected
-//                    currentState = ConversationState.Ready;
-//                    UpdateVisualState();
-//                    StartListeningForVoice();
-//                }
-//            }
-//            else
-//            {
-//                // Error in request
-//                Debug.LogError("Error in STT request: " + req.error);
-//                currentState = ConversationState.Ready;
-//                UpdateVisualState();
-//                StartListeningForVoice();
-//            }
-//        }
-//    }
-//}
-
-
 
 using System.Collections;
 using UnityEngine;
@@ -275,26 +6,37 @@ using UnityEngine.Networking;
 public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
 {
     [Header("Voice Activation Settings")]
-    [SerializeField] private float activationThreshold = 0.005f;
-    [SerializeField] private float silenceThreshold = 2.0f;
-    [SerializeField] private float silenceLevel = 0.005f;
+    [SerializeField] private float activationDbThreshold = -40f; // dB threshold for voice activation
     [SerializeField] private float maxRecordingTime = 30.0f;
+
+    [Header("Speech Detection Settings")]
+    [SerializeField] private float speechStartTimeout = 5.0f;
+    [SerializeField] private float speechDbThreshold = -40f; // dB threshold for speech detection
+
+    [Header("Silence Detection Settings")]
+    [SerializeField] private float silenceDbThreshold = -50f; // dB threshold for silence
+    [SerializeField] private float silenceDuration = 2.0f; // How long silence before stopping
+    [SerializeField] private int sampleWindow = 128; // Sample window for volume detection
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
 
-    [Header("Quiz Manager")]
+    [Header("Flag Quiz Integration")]
     [SerializeField] private FlagQuizManager flagQuizManager;
-    private bool isInQuizMode = true;
+    [SerializeField] private bool isInQuizMode = true;
 
     // State variables
     private bool isListeningForVoice = false;
-    private bool isRecording = false;
+    private bool isProcessingInput = false;
     private float silenceTimer = 0f;
     private float recordingTimer = 0f;
-    private float[] listenSampleBuffer = new float[1024];
-    private float[] silenceSampleBuffer = new float[256];
+    private float speechStartTimer = 0f;
     private AudioClip listeningClip;
+
+    // Speech detection state
+    private bool speechDetected = false;
+    private float lastVolumeDb = -100f;
+    private Coroutine recordingCoroutine;
 
     protected override void Start()
     {
@@ -303,62 +45,132 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
 
         if (llmOpenAI != null && llmOpenAI.ttsOpenAI != null)
         {
-            llmOpenAI.ttsOpenAI.OnSpeechCompleted += OnSpeechFinished;
+            llmOpenAI.ttsOpenAI.OnSpeechCompleted += OnAgentFinishedSpeaking;
         }
-    }
-
-    private void OnDestroy()
-    {
-        if (llmOpenAI != null && llmOpenAI.ttsOpenAI != null)
-            llmOpenAI.ttsOpenAI.OnSpeechCompleted -= OnSpeechFinished;
-
-        if (Microphone.IsRecording(null))
-            Microphone.End(null);
     }
 
     private void Update()
     {
-        if (currentState == ConversationState.Processing || (llmOpenAI?.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking))
+        // Update flag quiz manager state
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            bool isBusy = IsAgentBusy() || isProcessingInput;
+            flagQuizManager.SetAgentBusyState(isBusy);
+
+            if (stateText != null && llmOpenAI != null && llmOpenAI.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking)
+            {
+                stateText.text = "Speaking...";
+            }
+        }
+
+        // Skip if processing or avatar is speaking
+        if (currentState == ConversationState.Processing ||
+            (llmOpenAI?.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking))
         {
             if (isListeningForVoice)
                 StopListeningForVoice();
-
-            UpdateFlagQuizManagerBusyState(true);
             return;
         }
 
-        UpdateFlagQuizManagerBusyState(false);
-
-        if (!isListeningForVoice && currentState == ConversationState.Ready &&
-            !(llmOpenAI?.ttsOpenAI != null && llmOpenAI.ttsOpenAI.IsSpeaking))
+        // Start listening if not already listening
+        if (!isListeningForVoice && currentState == ConversationState.Ready)
         {
             StartListeningForVoice();
         }
 
-        if (isListeningForVoice && !isRecording && currentState == ConversationState.Ready)
+        // Check for voice activation
+        if (isListeningForVoice && currentState == ConversationState.Ready)
         {
             CheckForVoiceActivation();
         }
-
-        if (isRecording && currentState == ConversationState.Recording)
-        {
-            recordingTimer += Time.deltaTime;
-
-            if (recordingTimer >= maxRecordingTime)
-            {
-                StopRecording();
-                return;
-            }
-
-            CheckForSilence();
-        }
     }
 
-    private void UpdateFlagQuizManagerBusyState(bool isBusy)
+    private float GetMicrophoneVolumeDb(AudioClip clip)
     {
-        if (flagQuizManager != null && isInQuizMode)
+        if (clip == null) return -100f;
+
+        float levelMax = 0;
+        float[] waveData = new float[sampleWindow];
+
+        int micPosition = Microphone.GetPosition(null) - (sampleWindow + 1);
+        if (micPosition < 0) return -100f;
+
+        clip.GetData(waveData, micPosition);
+
+        // Getting a peak on the samples
+        for (int i = 0; i < sampleWindow; i++)
         {
-            flagQuizManager.SetAgentBusyState(isBusy);
+            float wavePeak = waveData[i] * waveData[i];
+            if (levelMax < wavePeak)
+            {
+                levelMax = wavePeak;
+            }
+        }
+
+        // Convert to decibels
+        float db = 20 * Mathf.Log10(Mathf.Sqrt(levelMax));
+
+        return float.IsNegativeInfinity(db) ? -100f : db;
+    }
+
+    private IEnumerator RecordingCoroutine()
+    {
+        // Wait a frame to ensure microphone has started
+        yield return new WaitForSeconds(0.1f);
+
+        while (currentState == ConversationState.Recording)
+        {
+            recordingTimer += Time.deltaTime;
+            speechStartTimer += Time.deltaTime;
+
+            // Check max recording time
+            if (recordingTimer >= maxRecordingTime)
+            {
+                if (showDebugLogs) Debug.Log("Max recording time reached - stopping recording");
+                StopRecording();
+                yield break;
+            }
+
+            // Get current volume in dB
+            lastVolumeDb = GetMicrophoneVolumeDb(audioSource.clip);
+
+            if (showDebugLogs && Time.frameCount % 10 == 0) // Log every 10 frames
+            {
+                Debug.Log($"Volume: {lastVolumeDb:F1} dB, Speech: {speechDetected}, SilenceTimer: {silenceTimer:F2}");
+            }
+
+            // Check for speech
+            if (lastVolumeDb > speechDbThreshold)
+            {
+                if (!speechDetected)
+                {
+                    if (showDebugLogs) Debug.Log($"Speech detected at {lastVolumeDb:F1} dB");
+                    speechDetected = true;
+                }
+                silenceTimer = 0f; // Reset silence timer when speech detected
+            }
+            else if (lastVolumeDb < silenceDbThreshold && speechDetected)
+            {
+                // Silence detected after speech
+                silenceTimer += Time.deltaTime;
+
+                if (silenceTimer >= silenceDuration)
+                {
+                    if (showDebugLogs) Debug.Log($"Silence threshold reached after {recordingTimer:F1}s of recording");
+                    StopRecording();
+                    yield break;
+                }
+            }
+
+            // Check for speech start timeout
+            if (!speechDetected && speechStartTimer >= speechStartTimeout)
+            {
+                if (showDebugLogs) Debug.Log("Speech start timeout reached - stopping recording");
+                StopRecording();
+                yield break;
+            }
+
+            yield return null;
         }
     }
 
@@ -366,7 +178,7 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
     {
         if (isListeningForVoice) return;
 
-        listeningClip = Microphone.Start(null, true, 10, 16000);
+        listeningClip = Microphone.Start(null, true, 10, 44100);
         isListeningForVoice = true;
         if (showDebugLogs) Debug.Log("Started listening for voice activation");
     }
@@ -375,7 +187,7 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
     {
         if (!isListeningForVoice) return;
 
-        if (Microphone.IsRecording(null) && !isRecording)
+        if (Microphone.IsRecording(null) && currentState != ConversationState.Recording)
             Microphone.End(null);
 
         isListeningForVoice = false;
@@ -386,27 +198,14 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
     {
         if (!isListeningForVoice || listeningClip == null) return;
 
-        int micPos = Microphone.GetPosition(null);
-        if (micPos < listenSampleBuffer.Length) return;
-
-        int startPos = micPos - listenSampleBuffer.Length;
-        if (startPos < 0) startPos += listeningClip.samples;
-
-        listeningClip.GetData(listenSampleBuffer, startPos);
-
-        float rms = 0f;
-        for (int i = 0; i < listenSampleBuffer.Length; i++)
-        {
-            rms += listenSampleBuffer[i] * listenSampleBuffer[i];
-        }
-        rms = Mathf.Sqrt(rms / listenSampleBuffer.Length);
+        float volumeDb = GetMicrophoneVolumeDb(listeningClip);
 
         if (showDebugLogs && Time.frameCount % 60 == 0)
         {
-            Debug.Log($"Mic RMS: {rms:F6} (activation threshold: {activationThreshold:F6})");
+            Debug.Log($"Listening volume: {volumeDb:F1} dB (activation threshold: {activationDbThreshold:F1} dB)");
         }
 
-        if (rms > activationThreshold && currentState == ConversationState.Ready)
+        if (volumeDb > activationDbThreshold && currentState == ConversationState.Ready)
         {
             StopListeningForVoice();
             StartRecording();
@@ -417,82 +216,86 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
     {
         if (currentState != ConversationState.Ready) return;
 
+        // Reset all timers and states
         silenceTimer = 0f;
         recordingTimer = 0f;
-        isRecording = true;
+        speechStartTimer = 0f;
+        speechDetected = false;
+        lastVolumeDb = -100f;
 
-        audioSource.clip = Microphone.Start(null, false, (int)maxRecordingTime, 16000);
+        isProcessingInput = true;
+
+        // Notify the flag quiz manager that the agent is busy
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(true);
+        }
+
+        // Start the microphone
+        audioSource.clip = Microphone.Start(null, true, (int)maxRecordingTime, 44100);
         currentState = ConversationState.Recording;
         UpdateVisualState();
 
+        // Start the recording coroutine
+        if (recordingCoroutine != null)
+        {
+            StopCoroutine(recordingCoroutine);
+        }
+        recordingCoroutine = StartCoroutine(RecordingCoroutine());
+
         if (showDebugLogs) Debug.Log("Started recording - voice detected");
-
-        if (flagQuizManager != null && isInQuizMode)
-        {
-            flagQuizManager.TriggerAgent();
-        }
-    }
-
-    private void CheckForSilence()
-    {
-        if (!Microphone.IsRecording(null) || audioSource.clip == null) return;
-
-        int position = Microphone.GetPosition(null);
-        if (position < silenceSampleBuffer.Length) return;
-
-        int startPosition = position - silenceSampleBuffer.Length;
-        if (startPosition < 0) startPosition += audioSource.clip.samples;
-
-        audioSource.clip.GetData(silenceSampleBuffer, startPosition);
-
-        float rms = 0f;
-        for (int i = 0; i < silenceSampleBuffer.Length; i++)
-        {
-            rms += silenceSampleBuffer[i] * silenceSampleBuffer[i];
-        }
-        rms = Mathf.Sqrt(rms / silenceSampleBuffer.Length);
-
-        if (showDebugLogs && Time.frameCount % 60 == 0)
-        {
-            Debug.Log($"Recording RMS: {rms:F6} (silence level: {silenceLevel:F6}), Silence timer: {silenceTimer:F1}/{silenceThreshold:F1}s");
-        }
-
-        if (rms < silenceLevel)
-        {
-            silenceTimer += Time.deltaTime;
-
-            if (silenceTimer >= silenceThreshold)
-            {
-                StopRecording();
-            }
-        }
-        else
-        {
-            silenceTimer = 0f;
-        }
     }
 
     private void StopRecording()
     {
-        if (currentState != ConversationState.Recording || !isRecording) return;
+        if (currentState != ConversationState.Recording) return;
+
+        // Stop the recording coroutine
+        if (recordingCoroutine != null)
+        {
+            StopCoroutine(recordingCoroutine);
+            recordingCoroutine = null;
+        }
 
         Microphone.End(null);
 
         if (audioSource.clip != null && audioSource.clip.length > 0)
         {
+            if (showDebugLogs) Debug.Log($"Stopping recording after {recordingTimer:F1}s");
+
             wavObject.ConvertClipToWav(audioSource.clip);
             currentState = ConversationState.Processing;
             UpdateVisualState();
+
+            // Notify the flag quiz manager that we're processing
+            if (flagQuizManager != null && isInQuizMode)
+            {
+                flagQuizManager.SetAgentBusyState(true);
+            }
+
             StartCoroutine(ProcessAudio());
         }
         else
         {
+            if (showDebugLogs) Debug.Log("No audio recorded");
             currentState = ConversationState.Ready;
+            isProcessingInput = false;
             UpdateVisualState();
+
+            // Notify the flag quiz manager that we're no longer busy
+            if (flagQuizManager != null && isInQuizMode)
+            {
+                flagQuizManager.SetAgentBusyState(false);
+            }
+
             StartListeningForVoice();
         }
 
-        isRecording = false;
+        // Reset timers
+        silenceTimer = 0f;
+        recordingTimer = 0f;
+        speechStartTimer = 0f;
+        speechDetected = false;
     }
 
     private IEnumerator ProcessAudio()
@@ -513,12 +316,30 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
 
                 if (!string.IsNullOrEmpty(stt.text))
                 {
+                    if (showDebugLogs) Debug.Log("Transcribed: " + stt.text);
+
+                    // Send to LLM
                     llmOpenAI.TextToLLM(stt.text);
+
+                    // Notify the flag quiz manager that the agent has been triggered
+                    if (flagQuizManager != null && isInQuizMode)
+                    {
+                        flagQuizManager.TriggerAgent();
+                    }
                 }
                 else
                 {
+                    if (showDebugLogs) Debug.LogWarning("Empty transcription result");
                     currentState = ConversationState.Ready;
+                    isProcessingInput = false;
                     UpdateVisualState();
+
+                    // Notify the flag quiz manager that we're no longer busy
+                    if (flagQuizManager != null && isInQuizMode)
+                    {
+                        flagQuizManager.SetAgentBusyState(false);
+                    }
+
                     StartListeningForVoice();
                 }
             }
@@ -526,17 +347,106 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
             {
                 Debug.LogError("Error in STT request: " + req.error);
                 currentState = ConversationState.Ready;
+                isProcessingInput = false;
                 UpdateVisualState();
+
+                // Notify the flag quiz manager that we're no longer busy
+                if (flagQuizManager != null && isInQuizMode)
+                {
+                    flagQuizManager.SetAgentBusyState(false);
+                }
+
                 StartListeningForVoice();
             }
         }
     }
 
-    private void OnSpeechFinished()
+    // Override base handler to ensure we track when LLM responds
+    public override void HandleLLMResponse(string response)
     {
+        base.HandleLLMResponse(response);
+
+        // Make sure the flag quiz manager knows we're busy
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(true);
+        }
+    }
+
+    // Override base handler to ensure we track when errors occur
+    public override void HandleLLMError(string error)
+    {
+        base.HandleLLMError(error);
+        isProcessingInput = false;
+
+        // Make sure to update the quiz manager
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(false);
+        }
+    }
+
+    // Override base handler to properly track when speech is completed
+    public override void HandleSpeechCompleted()
+    {
+        base.HandleSpeechCompleted();
+        isProcessingInput = false;
+
+        // Let the quiz manager know we're done with the entire process
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            flagQuizManager.SetAgentBusyState(false);
+        }
+    }
+
+    private void OnAgentFinishedSpeaking()
+    {
+        isProcessingInput = false;
+
+        // Notify the flag quiz manager that the agent has finished speaking
         if (flagQuizManager != null && isInQuizMode)
         {
             flagQuizManager.OnAgentFinishedSpeaking();
         }
+
+        // Voice activated doesn't use cooldown, just restart listening
+        StartListeningForVoice();
+    }
+
+    // Add method to toggle between quiz mode and casual conversation mode
+    public void ToggleQuizMode(bool quizMode)
+    {
+        isInQuizMode = quizMode;
+        if (showDebugLogs) Debug.Log("Quiz mode set to: " + isInQuizMode);
+    }
+
+    protected override void UpdateVisualState()
+    {
+        base.UpdateVisualState();
+
+        // Additional notification to flag quiz manager after visual state update
+        if (flagQuizManager != null && isInQuizMode)
+        {
+            bool isBusy = IsAgentBusy() || isProcessingInput;
+            flagQuizManager.SetAgentBusyState(isBusy);
+        }
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+
+        if (recordingCoroutine != null)
+        {
+            StopCoroutine(recordingCoroutine);
+        }
+
+        if (llmOpenAI != null && llmOpenAI.ttsOpenAI != null)
+        {
+            llmOpenAI.ttsOpenAI.OnSpeechCompleted -= OnAgentFinishedSpeaking;
+        }
+
+        if (Microphone.IsRecording(null))
+            Microphone.End(null);
     }
 }

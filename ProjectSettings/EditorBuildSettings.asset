@@ -8,7 +8,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Controller.unity
     guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/EyeGaze.unity
     guid: c3727bc278bcf4ca8a6acc6cdda811e7
   - enabled: 0
@@ -17,7 +17,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/WakeWord.unity
     guid: a22cecf45cbbf40c18594152ded41e06
-  - enabled: 0
+  - enabled: 1
     path: Assets/Scenes/VoiceActivation.unity
     guid: d373020d47d4740a28e30b08e00a0e66
   - enabled: 0

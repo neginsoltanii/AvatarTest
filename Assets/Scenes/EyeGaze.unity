@@ -644,8 +644,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 2.3271773, z: 1.1467068}
-  m_Center: {x: 0.00000005400923, y: 0.66358685, z: 0.03581705}
+  m_Size: {x: 1.2342479, y: 2.663914, z: 1.676828}
+  m_Center: {x: 0.11712434, y: 0.568686, z: 0.068939224}
 --- !u!114 &32594097
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1041,10 +1041,12 @@ MonoBehaviour:
   processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   stateText: {fileID: 1749903019}
   gazeActivationTime: 1
-  silenceThreshold: 3
   cooldownAfterResponse: 3
-  initialSilenceGrace: 0.5
-  audioThreshold: 0.01
+  speechStartTimeout: 5
+  speechDbThreshold: -40
+  silenceDbThreshold: -50
+  silenceDuration: 2
+  sampleWindow: 128
   flagQuizManager: {fileID: 1010305100}
   isInQuizMode: 1
   gazeTimerIndicator: {fileID: 0}
@@ -14258,7 +14260,7 @@ Transform:
   m_GameObject: {fileID: 834038611}
   serializedVersion: 2
   m_LocalRotation: {x: 0.023305275, y: 0.9982644, z: 0.0021097525, w: 0.054044336}
-  m_LocalPosition: {x: 1.065, y: -0.05900097, z: 0.47}
+  m_LocalPosition: {x: 1.065, y: -0.059, z: 0.47}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -17401,6 +17403,10 @@ MonoBehaviour:
   - {fileID: 1306902658}
   - {fileID: 1151985365}
   - {fileID: 383038828}
+  experimentController: {fileID: 0}
+  currentClueIndex: 0
+  agentHasResponded: 0
+  totalCluesProvided: 0
 --- !u!4 &1010305101
 Transform:
   m_ObjectHideFlags: 0
