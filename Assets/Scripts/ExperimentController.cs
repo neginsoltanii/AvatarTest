@@ -32,7 +32,7 @@ public class ExperimentController : MonoBehaviour
         };
 
         // Create initial block
-        session.CreateBlock(3); // 3 trials for 3 flags
+        session.CreateBlock(1); // 3 trials for 3 flags
         session.blocks[0].settings.SetValue("interactionMethod", interactionMethods[currentMethodIndex]);
 
         // Begin session
@@ -101,7 +101,7 @@ public class ExperimentController : MonoBehaviour
         if (currentMethodIndex < interactionMethods.Length)
         {
             // Create a new block for the next interaction method
-            var newBlock = session.CreateBlock(3);
+            var newBlock = session.CreateBlock(1);
             newBlock.settings.SetValue("interactionMethod", interactionMethods[currentMethodIndex]);
 
             // Configure the new interaction method

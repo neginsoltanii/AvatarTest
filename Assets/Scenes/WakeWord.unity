@@ -307,59 +307,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   quizFlags:
-  - flagName: Italy
-    colors:
-    - {r: 0.04830408, g: 1, b: 0, a: 0}
-    - {r: 1, g: 1, b: 1, a: 0}
-    - {r: 1, g: 0, b: 0, a: 0}
-    flagPattern: {fileID: 21300000, guid: a45ce6323396048728006357f9fd9e3a, type: 3}
-    flagDetails: {fileID: 21300000, guid: 92c96aa2057bb46ee8f6adf6a96fed48, type: 3}
-    correctOption: 1
-    patternDescription: The flag has vertical stripes.
-    detailsDescription: The middle stripe is white and twice as big as the other
-      ones.
-    factDescription: "In this country, a fountain exists that\u2019s said to bring
-      love if you toss a coin over your left shoulder."
-    options:
-    - Bulgaria
-    - Italy
-    - Mexico
-    - Iran
-  - flagName: Bulgaria
-    colors:
-    - {r: 0.04830408, g: 1, b: 0, a: 0}
-    - {r: 1, g: 1, b: 1, a: 0}
-    - {r: 1, g: 0, b: 0, a: 0}
-    flagPattern: {fileID: 21300000, guid: b6538df26b6b747df982592be82b79a0, type: 3}
-    flagDetails: {fileID: 21300000, guid: 000b1f77069054a3fb64f48aaa64ab97, type: 3}
-    correctOption: 0
-    patternDescription: The flag has horizontal stripes.
-    detailsDescription: The middle stripe is green and has no symbol.
-    factDescription: "A fun fact about this country: its people nod for \u2018no\u2019
-      and shake their heads for \u2018yes.\u2019"
-    options:
-    - Bulgaria
-    - Spain
-    - Hungary
-    - Uruguay
-  - flagName: Moldova
+  - flagName: Venezuela
     colors:
     - {r: 1, g: 0.81960785, b: 0, a: 0}
     - {r: 0, g: 0.27450982, b: 0.68235296, a: 0}
     - {r: 0.8039216, g: 0.03529412, b: 0.1882353, a: 0}
-    flagPattern: {fileID: 21300000, guid: ceb5b45b47a4d42a292e7f389f113bbb, type: 3}
-    flagDetails: {fileID: 21300000, guid: 0f364b5150ad5409b93b72f7dcdd1bf3, type: 3}
-    correctOption: 0
-    patternDescription: The flag has vertical stripes.
-    detailsDescription: This flag has an eagle holding a cross in its beak at the
-      center of the middle stripe.
-    factDescription: "A fun fact about this country: it has the world\u2019s largest
-      wine collection, stored in a 200-kilometer underground cellar"
+    flagPattern: {fileID: 21300000, guid: 7b16fd6ab2ff04815b1f07db406a2abc, type: 3}
+    flagDetails: {fileID: 21300000, guid: 87ea3f75553c5458983867017400cc99, type: 3}
+    correctOption: 3
+    patternDescription: The flag has horizontal stripes.
+    detailsDescription: The color order from top to bottom is yellow, blue, and red
+      with starts in the middle.
+    factDescription: "A fun fact about this country: This country is home to the
+      world\u2019s tallest waterfall"
     options:
-    - Moldova
-    - Romania
-    - Andorra
     - Colombia
+    - Ecuador
+    - Romania
+    - Venezuela
 --- !u!4 &36152946
 Transform:
   m_ObjectHideFlags: 0
@@ -31371,7 +31336,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   OPENAI_API_KEY: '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 '
-  selectedModel: 0
+  selectedModel: 2
   ttsOpenAI: {fileID: 2001097191}
   shortResponse: 0
   whoAmI: helpful and witty assistant and companion

@@ -359,6 +359,10 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
                 StartListeningForVoice();
             }
         }
+
+        currentState = ConversationState.Ready;
+        UpdateVisualState();
+        StartListeningForVoice();
     }
 
     // Override base handler to ensure we track when LLM responds

@@ -425,6 +425,8 @@ public class STT_Input_WakeWord : STT_OpenAI
             }
         }
 
+        isProcessingInput = false;
+
         currentState = ConversationState.Ready;
         UpdateVisualState();
         StartListeningForWakeWord();

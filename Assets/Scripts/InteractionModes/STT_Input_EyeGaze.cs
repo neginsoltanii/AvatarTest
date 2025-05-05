@@ -524,6 +524,9 @@ public class STT_Input_EyeGaze : STT_OpenAI
                     flagQuizManager.SetAgentBusyState(false);
                 }
             }
+
+            currentState = ConversationState.Ready;
+            UpdateVisualState();
         }
     }
 

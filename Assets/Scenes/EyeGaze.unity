@@ -644,8 +644,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.2342479, y: 2.663914, z: 1.676828}
-  m_Center: {x: 0.11712434, y: 0.568686, z: 0.068939224}
+  m_Size: {x: 1.2342479, y: 2.663914, z: 2.0041978}
+  m_Center: {x: 0.11712434, y: 0.568686, z: -0.09474556}
 --- !u!114 &32594097
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -704,7 +704,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   OPENAI_API_KEY: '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 '
-  selectedModel: 0
+  selectedModel: 2
   ttsOpenAI: {fileID: 32594099}
   shortResponse: 0
   whoAmI: helpful and witty assistant and companion
@@ -8315,10 +8315,6 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 763388565}
-    - targetCorrespondingSourceObject: {fileID: 6029929497368719314, guid: ffe3be6b11cb93446bff4c254b6d9148,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2096854830}
     - targetCorrespondingSourceObject: {fileID: 6029929497368719314, guid: ffe3be6b11cb93446bff4c254b6d9148,
         type: 3}
       insertIndex: -1
@@ -19232,24 +19228,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   quizFlags:
-  - flagName: Senegal
-    colors:
-    - {r: 0.04830408, g: 1, b: 0, a: 0}
-    - {r: 1, g: 1, b: 1, a: 0}
-    - {r: 1, g: 0, b: 0, a: 0}
-    flagPattern: {fileID: 21300000, guid: a45ce6323396048728006357f9fd9e3a, type: 3}
-    flagDetails: {fileID: 21300000, guid: 92c96aa2057bb46ee8f6adf6a96fed48, type: 3}
-    correctOption: 1
-    patternDescription: The flag has vertical stripes.
-    detailsDescription: The middle stripe is white and twice as big as the other
-      ones.
-    factDescription: "In this country, a fountain exists that\u2019s said to bring
-      love if you toss a coin over your left shoulder."
-    options:
-    - Bulgaria
-    - Italy
-    - Mexico
-    - Iran
   - flagName: Bulgaria
     colors:
     - {r: 0.04830408, g: 1, b: 0, a: 0}
@@ -19257,34 +19235,16 @@ MonoBehaviour:
     - {r: 1, g: 0, b: 0, a: 0}
     flagPattern: {fileID: 21300000, guid: b6538df26b6b747df982592be82b79a0, type: 3}
     flagDetails: {fileID: 21300000, guid: 000b1f77069054a3fb64f48aaa64ab97, type: 3}
-    correctOption: 0
+    correctOption: 1
     patternDescription: The flag has horizontal stripes.
     detailsDescription: The middle stripe is green and has no symbol.
     factDescription: "A fun fact about this country: its people nod for \u2018no\u2019
       and shake their heads for \u2018yes.\u2019"
     options:
-    - Bulgaria
     - Spain
+    - Bulgaria
     - Hungary
     - Uruguay
-  - flagName: Moldova
-    colors:
-    - {r: 1, g: 0.81960785, b: 0, a: 0}
-    - {r: 0, g: 0.27450982, b: 0.68235296, a: 0}
-    - {r: 0.8039216, g: 0.03529412, b: 0.1882353, a: 0}
-    flagPattern: {fileID: 21300000, guid: ceb5b45b47a4d42a292e7f389f113bbb, type: 3}
-    flagDetails: {fileID: 21300000, guid: 0f364b5150ad5409b93b72f7dcdd1bf3, type: 3}
-    correctOption: 0
-    patternDescription: The flag has vertical stripes.
-    detailsDescription: This flag has an eagle holding a cross in its beak at the
-      center of the middle stripe.
-    factDescription: "A fun fact about this country: it has the world\u2019s largest
-      wine collection, stored in a 200-kilometer underground cellar"
-    options:
-    - Moldova
-    - Romania
-    - Andorra
-    - Colombia
 --- !u!4 &1113983587
 Transform:
   m_ObjectHideFlags: 0
@@ -32720,7 +32680,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: RightEyeInteractor
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 609102522660346703, guid: 0b8afbf21410b4dcca53554fe7c2fc2b, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -32765,7 +32726,7 @@ MonoBehaviour:
   rayColorDefaultState: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   rayColorHoverState: {r: 1, g: 0, b: 0, a: 1}
   targetTag: AIAgent
-  showDebugSphere: 1
+  showDebugSphere: 0
 --- !u!120 &1870184812
 LineRenderer:
   serializedVersion: 2
@@ -36611,37 +36572,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 724524934}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2096854829
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2096854830}
-  m_Layer: 0
-  m_Name: ReferenceFrame
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2096854830
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2096854829}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 495455694}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2102081598
 GameObject:
   m_ObjectHideFlags: 0
@@ -38120,6 +38050,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 495455694}
     m_Modifications:
+    - target: {fileID: 609102522660346703, guid: 0b8afbf21410b4dcca53554fe7c2fc2b,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 609102522660346703, guid: 0b8afbf21410b4dcca53554fe7c2fc2b,
+        type: 3}
+      propertyPath: showDebugSphere
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6541494179544013649, guid: 0b8afbf21410b4dcca53554fe7c2fc2b,
         type: 3}
       propertyPath: ReferenceFrame
@@ -38173,6 +38113,11 @@ PrefabInstance:
     - target: {fileID: 6979603148699016970, guid: 0b8afbf21410b4dcca53554fe7c2fc2b,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7017185432376492659, guid: 0b8afbf21410b4dcca53554fe7c2fc2b,
+        type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9179327238134084016, guid: 0b8afbf21410b4dcca53554fe7c2fc2b,
