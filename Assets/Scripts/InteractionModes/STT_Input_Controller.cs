@@ -8,7 +8,7 @@ public class STT_Input_Controller : STT_OpenAI
 {
     [SerializeField] private FlagQuizManager flagQuizManager; 
     private bool wasButtonPressedLastFrame = false;
-    private bool isInQuizMode = true; // Flag to determine if we're in quiz or casual conversation mode
+    //private bool isInQuizMode = true; // Flag to determine if we're in quiz or casual conversation mode
 
     // Added state tracking
     private bool isProcessingInput = false;
@@ -195,11 +195,11 @@ public class STT_Input_Controller : STT_OpenAI
     }
 
     // Add method to toggle between quiz mode and casual conversation mode
-    public void ToggleQuizMode(bool quizMode)
-    {
-        isInQuizMode = quizMode;
-        Debug.Log("Quiz mode set to: " + isInQuizMode);
-    }
+    //public void ToggleQuizMode(bool quizMode)
+    //{
+    //    isInQuizMode = quizMode;
+    //    Debug.Log("Quiz mode set to: " + isInQuizMode);
+    //}
 
     protected override void OnDestroy()
     {

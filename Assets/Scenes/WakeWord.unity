@@ -10803,6 +10803,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 600514904}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &668627292
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 668627294}
+  - component: {fileID: 668627293}
+  m_Layer: 0
+  m_Name: EventSystemFixer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &668627293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668627292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b50508d31ec14b2ca0fc8a695341910, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &668627294
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668627292}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.66596544, y: 0.39531198, z: 3.0181813}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &669238634
 GameObject:
   m_ObjectHideFlags: 0
@@ -12795,7 +12839,7 @@ MonoBehaviour:
   nextFlagButton: {fileID: 375678617}
   startButton: {fileID: 2132114066}
   finalNextInteractionButton: {fileID: 1687746441}
-  nextSceneName: VoiceActivation
+  nextSceneName: 
   optionsPanel: {fileID: 1750520455}
   optionButtons:
   - {fileID: 1982073072}
@@ -12820,7 +12864,7 @@ MonoBehaviour:
   - {fileID: 1730413089}
   - {fileID: 1062135493}
   - {fileID: 663773800}
-  experimentController: {fileID: 0}
+  experimentController: {fileID: 1778914596}
   currentClueIndex: 0
   agentHasResponded: 0
   totalCluesProvided: 0
@@ -17776,6 +17820,111 @@ Transform:
   - {fileID: 1940451423}
   m_Father: {fileID: 1627579478}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1089666314
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1089666317}
+  - component: {fileID: 1089666315}
+  - component: {fileID: 1089666316}
+  m_Layer: 0
+  m_Name: UXFSession
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1089666315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089666314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa9f2505d11cc9e4aa44357b47b12905, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  endOnQuit: 1
+  endOnDestroy: 0
+  endAfterLastTrial: 0
+  setAsMainInstance: 1
+  dontDestroyOnLoadNewScene: 0
+  storeSessionSettings: 1
+  storeParticipantDetails: 1
+  customHeaders: []
+  settingsToLog: []
+  trackedObjects: []
+  onSessionBegin:
+    m_PersistentCalls:
+      m_Calls: []
+  onBlockBegin:
+    m_PersistentCalls:
+      m_Calls: []
+  onTrialBegin:
+    m_PersistentCalls:
+      m_Calls: []
+  onTrialEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  onBlockEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  preSessionEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  onSessionEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  _hasInitialised: 0
+  experimentName: 
+  ppid: 
+  number: 0
+  currentTrialNum: 0
+  currentBlockNum: 0
+  dataHandlers:
+  - {fileID: 1089666316}
+--- !u!114 &1089666316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089666314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c998d809839214b438495bbe6d805bd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  active: 1
+  dataSaveLocation: 2
+  storagePath: ~
+  onValidateEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  sortDataIntoFolders: 1
+  forceENUSLocale: 1
+  verboseDebug: 0
+--- !u!4 &1089666317
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089666314}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.2593057, y: -0.20021947, z: 2.219287}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1093092954
 GameObject:
   m_ObjectHideFlags: 0
@@ -18180,7 +18329,6 @@ MonoBehaviour:
   maxRecordingTime: 60
   cooldownAfterResponse: 1
   flagQuizManager: {fileID: 0}
-  isInQuizMode: 1
 --- !u!1 &1096236213
 GameObject:
   m_ObjectHideFlags: 0
@@ -26732,6 +26880,57 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1769880262}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1778914595
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1778914597}
+  - component: {fileID: 1778914596}
+  m_Layer: 0
+  m_Name: ExperimentController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1778914596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1778914595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc9de080f25af41e8bba94eca4062811, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  session: {fileID: 1089666315}
+  flagQuizManager: {fileID: 826612730}
+  sttController: {fileID: 2001097200}
+  participantId: 001
+  interactionMethod: WakeWord
+  verboseLogging: 1
+  safeModeEnabled: 1
+--- !u!4 &1778914597
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1778914595}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.2593057, y: -0.20021947, z: 2.219287}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1781161364
 GameObject:
   m_ObjectHideFlags: 0
@@ -30200,6 +30399,52 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1952630528}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1956124932
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1956124934}
+  - component: {fileID: 1956124933}
+  m_Layer: 0
+  m_Name: AgentResponseDebugger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1956124933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956124932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50f9f0df7c39943968f0f71e8bfb00ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flagQuizManager: {fileID: 826612730}
+  nextButton: {fileID: 898947435}
+--- !u!4 &1956124934
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956124932}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.66596544, y: 0.39531198, z: 3.0181813}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1962014911
 GameObject:
   m_ObjectHideFlags: 0
@@ -31684,7 +31929,6 @@ MonoBehaviour:
   maxRecordingTime: 60
   cooldownAfterResponse: 1
   flagQuizManager: {fileID: 826612730}
-  isInQuizMode: 1
 --- !u!1 &2005779977
 GameObject:
   m_ObjectHideFlags: 0
@@ -33869,3 +34113,7 @@ SceneRoots:
   - {fileID: 819208220}
   - {fileID: 1949691301}
   - {fileID: 826612731}
+  - {fileID: 1089666317}
+  - {fileID: 1778914597}
+  - {fileID: 668627294}
+  - {fileID: 1956124934}

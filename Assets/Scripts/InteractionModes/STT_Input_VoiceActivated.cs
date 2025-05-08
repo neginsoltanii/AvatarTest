@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
 
-public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
+public class STT_Input_VoiceActivated : STT_OpenAI
 {
     [Header("Voice Activation Settings")]
     [SerializeField] private float activationDbThreshold = -40f; // dB threshold for voice activation
@@ -23,7 +23,7 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
 
     [Header("Flag Quiz Integration")]
     [SerializeField] private FlagQuizManager flagQuizManager;
-    [SerializeField] private bool isInQuizMode = true;
+    //[SerializeField] private bool isInQuizMode = true;
 
     // State variables
     private bool isListeningForVoice = false;
@@ -418,11 +418,11 @@ public class STT_Input_VoiceActivated_Fixed : STT_OpenAI
     }
 
     // Add method to toggle between quiz mode and casual conversation mode
-    public void ToggleQuizMode(bool quizMode)
-    {
-        isInQuizMode = quizMode;
-        if (showDebugLogs) Debug.Log("Quiz mode set to: " + isInQuizMode);
-    }
+    //public void ToggleQuizMode(bool quizMode)
+    //{
+    //    isInQuizMode = quizMode;
+    //    if (showDebugLogs) Debug.Log("Quiz mode set to: " + isInQuizMode);
+    //}
 
     protected override void UpdateVisualState()
     {

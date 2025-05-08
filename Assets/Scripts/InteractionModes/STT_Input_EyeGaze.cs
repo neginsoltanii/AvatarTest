@@ -22,7 +22,7 @@ public class STT_Input_EyeGaze : STT_OpenAI
 
     [Header("Flag Quiz Integration")]
     [SerializeField] private FlagQuizManager flagQuizManager;
-    [SerializeField] private bool isInQuizMode = true;
+    //[SerializeField] private bool isInQuizMode = true;
 
     // Visual feedback for debugging
     [SerializeField] private GameObject gazeTimerIndicator;
@@ -575,11 +575,11 @@ public class STT_Input_EyeGaze : STT_OpenAI
         }
     }
 
-    public void ToggleQuizMode(bool quizMode)
-    {
-        isInQuizMode = quizMode;
-        Debug.Log("Quiz mode set to: " + isInQuizMode);
-    }
+    //public void ToggleQuizMode(bool quizMode)
+    //{
+    //    isInQuizMode = quizMode;
+    //    Debug.Log("Quiz mode set to: " + isInQuizMode);
+    //}
 
     protected override void UpdateVisualState()
     {

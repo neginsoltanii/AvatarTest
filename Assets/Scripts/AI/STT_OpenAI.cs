@@ -27,6 +27,17 @@ public abstract class STT_OpenAI : MonoBehaviour, I_STT
     protected enum ConversationState { Ready, Recording, Processing }
     protected ConversationState currentState = ConversationState.Ready;
 
+
+    // Add this field to the STT_OpenAI base class
+    protected bool isInQuizMode = true;
+
+    // Then modify the method to use this field
+    public virtual void ToggleQuizMode(bool quizMode)
+    {
+        isInQuizMode = quizMode;
+        Debug.Log("Quiz mode set to: " + isInQuizMode);
+    }
+
     // Returns whether the agent is currently in a busy state
     public bool IsAgentBusy()
     {

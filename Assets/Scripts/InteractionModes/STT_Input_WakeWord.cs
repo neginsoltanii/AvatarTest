@@ -26,7 +26,7 @@ public class STT_Input_WakeWord : STT_OpenAI
 
     [Header("Flag Quiz Integration")]
     [SerializeField] private FlagQuizManager flagQuizManager;
-    [SerializeField] private bool isInQuizMode = true;
+    //[SerializeField] private bool isInQuizMode = true;
 
     // Private state variables
     private bool isListeningForWakeWord = false;
@@ -486,11 +486,11 @@ public class STT_Input_WakeWord : STT_OpenAI
     }
 
     // Add method to toggle between quiz mode and casual conversation mode
-    public void ToggleQuizMode(bool quizMode)
-    {
-        isInQuizMode = quizMode;
-        Debug.Log("Quiz mode set to: " + isInQuizMode);
-    }
+    //public void ToggleQuizMode(bool quizMode)
+    //{
+    //    isInQuizMode = quizMode;
+    //    Debug.Log("Quiz mode set to: " + isInQuizMode);
+    //}
 
     protected override void UpdateVisualState()
     {
