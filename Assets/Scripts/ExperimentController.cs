@@ -26,6 +26,14 @@ public class ExperimentController : MonoBehaviour
     private bool inFeedbackScreen = false; // Track when showing correct/incorrect feedback
     private bool inFinalSummary = false; // Track when in final summary screen
 
+    //The data I wanna record for thesis
+    [Header("Interaction Metrics")]
+    private int totalActivationCount = 0;
+    private float currentActivationStartTime = 0f;
+    private float totalActivationDuration = 0f;
+    private List<float> activationDurations = new List<float>();
+
+
     void Awake()
     {
         // Fix multiple EventSystems if present
@@ -641,4 +649,71 @@ public class ExperimentController : MonoBehaviour
             session.onTrialEnd.RemoveListener(OnUXFTrialEnd);
         }
     }
+
+    // Method to record when agent starts listening
+    public void RecordAgentActivationStart()
+    {
+        totalActivationCount++;
+        currentActivationStartTime = Time.time;
+
+        if (verboseLogging)
+            Debug.Log($"[ExperimentController] Agent activation #{totalActivationCount} started at {currentActivationStartTime}");
+
+        // Record in UXF
+        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            try
+            {
+                // Store the current activation count
+                session.CurrentTrial.result["activation_count"] = totalActivationCount;
+
+                // Also record this specific activation start time
+                session.CurrentTrial.result[$"activation_start_{totalActivationCount}"] = currentActivationStartTime;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("Error recording activation start: " + e.Message);
+            }
+        }
+    }
+
+    // Method to record when agent stops listening
+    public void RecordAgentActivationEnd()
+    {
+        if (currentActivationStartTime <= 0f)
+            return; // Ignore if we didn't record a start
+
+        float endTime = Time.time;
+        float duration = endTime - currentActivationStartTime;
+        totalActivationDuration += duration;
+        activationDurations.Add(duration);
+
+        if (verboseLogging)
+            Debug.Log($"[ExperimentController] Agent activation #{totalActivationCount} ended, duration: {duration:F2}s");
+
+        // Record in UXF
+        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            try
+            {
+                // Store this specific activation duration
+                session.CurrentTrial.result[$"activation_duration_{totalActivationCount}"] = duration;
+
+                // Store total duration
+                session.CurrentTrial.result["total_activation_duration"] = totalActivationDuration;
+
+                // Store average duration
+                session.CurrentTrial.result["avg_activation_duration"] =
+                    totalActivationDuration / totalActivationCount;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("Error recording activation end: " + e.Message);
+            }
+        }
+
+        // Reset start time
+        currentActivationStartTime = 0f;
+    }
+
 }

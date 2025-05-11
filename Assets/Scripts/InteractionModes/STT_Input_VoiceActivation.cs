@@ -728,6 +728,10 @@ public class STT_Input_VoiceActivation : STT_OpenAI
 
         isProcessingInput = true;
 
+        // Record activation start in experiment controller
+        if (experimentController != null)
+            experimentController.RecordAgentActivationStart();
+
         // Notify the flag quiz manager that the agent is busy
         if (flagQuizManager != null && isInQuizMode)
         {
@@ -759,6 +763,11 @@ public class STT_Input_VoiceActivation : STT_OpenAI
             StopCoroutine(recordingCoroutine);
             recordingCoroutine = null;
         }
+
+        // Record activation end in experiment controller
+        if (experimentController != null)
+            experimentController.RecordAgentActivationEnd();
+
 
         Microphone.End(null);
 

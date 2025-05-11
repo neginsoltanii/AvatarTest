@@ -8,7 +8,6 @@ public class STT_Input_Controller : STT_OpenAI
 {
     [SerializeField] private FlagQuizManager flagQuizManager; 
     private bool wasButtonPressedLastFrame = false;
-    //private bool isInQuizMode = true; // Flag to determine if we're in quiz or casual conversation mode
 
     // Added state tracking
     private bool isProcessingInput = false;
@@ -72,6 +71,11 @@ public class STT_Input_Controller : STT_OpenAI
         currentState = ConversationState.Recording;
         isProcessingInput = true;
 
+        // Record activation start in experiment controller
+        if (experimentController != null)
+            experimentController.RecordAgentActivationStart();
+
+
         UpdateVisualState();
 
         // Notify the flag quiz manager that the agent is busy
@@ -84,6 +88,11 @@ public class STT_Input_Controller : STT_OpenAI
     private void StopSpeaking()
     {
         Microphone.End(null);
+
+        // Record activation end in experiment controller
+        if (experimentController != null)
+            experimentController.RecordAgentActivationEnd();
+
         wavObject.ConvertClipToWav(audioSource.clip);
         currentState = ConversationState.Processing;
 
@@ -94,6 +103,8 @@ public class STT_Input_Controller : STT_OpenAI
         {
             flagQuizManager.SetAgentBusyState(true);
         }
+
+        
 
         StartCoroutine(UploadAndTranscribe());
     }

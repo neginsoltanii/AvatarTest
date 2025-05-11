@@ -403,6 +403,10 @@ public class STT_Input_EyeGaze : STT_OpenAI
 
         isProcessingInput = true;
 
+        // Record activation start in experiment controller
+        if (experimentController != null)
+            experimentController.RecordAgentActivationStart();
+
         if (flagQuizManager != null && isInQuizMode)
         {
             flagQuizManager.SetAgentBusyState(true);
@@ -418,7 +422,9 @@ public class STT_Input_EyeGaze : STT_OpenAI
         {
             StopCoroutine(recordingCoroutine);
         }
+
         recordingCoroutine = StartCoroutine(RecordingCoroutine());
+
 
         Debug.Log("Started recording, waiting for speech...");
     }
@@ -436,9 +442,17 @@ public class STT_Input_EyeGaze : STT_OpenAI
 
         Microphone.End(null);
 
+        // Record activation end in experiment controller
+        if (experimentController != null)
+            experimentController.RecordAgentActivationEnd();
+
+
         if (audioSource.clip != null && audioSource.clip.length > 0)
         {
             Debug.Log($"Stopping recording after {recordingTimer:F1}s");
+
+            if (experimentController != null)
+                experimentController.RecordAgentActivationEnd();
 
             wavObject.ConvertClipToWav(audioSource.clip);
             currentState = ConversationState.Processing;

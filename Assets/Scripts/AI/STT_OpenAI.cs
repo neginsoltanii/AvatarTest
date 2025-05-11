@@ -24,11 +24,9 @@ public abstract class STT_OpenAI : MonoBehaviour, I_STT
 
     protected enum ConversationState { Ready, Recording, Processing }
     protected ConversationState currentState = ConversationState.Ready;
-
-
-
-    // Add this field to the STT_OpenAI base class
     protected bool isInQuizMode = true;
+
+    [SerializeField] protected ExperimentController experimentController;
 
     // Then modify the method to use this field
     public virtual void ToggleQuizMode(bool quizMode)
@@ -62,6 +60,10 @@ public abstract class STT_OpenAI : MonoBehaviour, I_STT
                 llmOpenAI.ttsOpenAI.OnSpeechCompleted += HandleSpeechCompleted;
             }
         }
+
+        // Auto-find if not assigned
+        if (experimentController == null)
+            experimentController = FindObjectOfType<ExperimentController>();
     }
 
     public virtual void HandleLLMResponse(string response)
