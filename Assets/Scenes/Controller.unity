@@ -9213,6 +9213,7 @@ MonoBehaviour:
   - {fileID: 444668025}
   - {fileID: 1124732205}
   experimentController: {fileID: 990592987}
+  debugMode: 0
   currentClueIndex: 0
   agentHasResponded: 0
   totalCluesProvided: 0
@@ -14359,8 +14360,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 512.00006, y: -195}
-  m_SizeDelta: {x: 924, y: 40}
+  m_AnchoredPosition: {x: 512.00006, y: -190}
+  m_SizeDelta: {x: 990, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &896769915
 MonoBehaviour:
@@ -14382,10 +14383,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Press the B button on the right controller to start speaking to the agent,
-
-    and
-    press it again when you''re done speaking'
+  m_text: Press the B button on the right controller to start speaking to the agent,
+    and press it again when you're done speaking
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14412,13 +14411,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 17
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -14428,7 +14427,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 0
+  m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -14502,8 +14501,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 512.00006, y: -305}
-  m_SizeDelta: {x: 924, y: 40}
+  m_AnchoredPosition: {x: 512.00006, y: -300}
+  m_SizeDelta: {x: 990, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &908700256
 MonoBehaviour:
@@ -14525,12 +14524,23 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "You're about to figure out which country is being described base on the\nhint
-    about its FLAG!\nAt each step, you\u2019ll see a clue about the flag. To move
-    forward:\n\nYou\u2019ll need to INTERACT WITH THE AGENT at least ONCE PER CLUE.\n\nAfter
-    that, the \"Next\" button will appear so you can continue.\nYou\u2019ll solve
-    this for three different countries.\n\nBefore starting, feel free to chat with
-    the agent casually to get comfortable.\n\n"
+  m_text: 'Welcome to this interaction mode!
+
+    You''re about to figure out which
+    country is being described based on some clues about its flag and a fun fact!
+
+
+    You''ll
+    need to INTERACT WITH THE AGENT AT LEAST ONCE PER CLUE, either to get help understanding
+    the clues and guess the country eventually, or just for casual conversation.
+
+
+    Once
+    you''ve interacted, the "Next" button will appear so you can continue.
+
+
+    Before
+    starting, feel free to talk to the agent casually to get comfortable.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14573,7 +14583,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_enableWordWrapping: 0
+  m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -25939,10 +25949,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Welldone!
-
-    You are done with the first activation mode. Get ready
-    for the next one!'
+  m_text: "Well done! You\u2019ve completed this interaction mode."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -30629,7 +30636,7 @@ Transform:
   m_GameObject: {fileID: 1892888794}
   serializedVersion: 2
   m_LocalRotation: {x: 0.023305275, y: 0.9982644, z: 0.0021097525, w: 0.054044336}
-  m_LocalPosition: {x: 1.065, y: -0.059, z: 0.47}
+  m_LocalPosition: {x: 1.065, y: 0.36, z: 0.47}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -31843,7 +31850,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'This Country has the colors below:'
+  m_text: 'This country has the colors below:'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -34430,7 +34437,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 512.00006, y: -605}
+  m_AnchoredPosition: {x: 512.00006, y: -633}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &2055719472

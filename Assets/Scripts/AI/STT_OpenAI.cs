@@ -1,6 +1,4 @@
 
-
-
 using TMPro;
 using UnityEngine;
 
@@ -26,6 +24,7 @@ public abstract class STT_OpenAI : MonoBehaviour, I_STT
 
     protected enum ConversationState { Ready, Recording, Processing }
     protected ConversationState currentState = ConversationState.Ready;
+
 
 
     // Add this field to the STT_OpenAI base class

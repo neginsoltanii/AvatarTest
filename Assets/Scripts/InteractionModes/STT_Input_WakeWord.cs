@@ -1,12 +1,26 @@
 
+
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class STT_Input_WakeWord : STT_OpenAI
 {
     [Header("Wake Word Settings")]
-    [SerializeField] private string wakeWord = "mochi";
+    [SerializeField] private string primaryWakeWord = "mochi";
+    [SerializeField] private bool useMultipleWakeWords = true;
+    [SerializeField]
+    private List<string> wakeWordVariations = new List<string>()
+    {
+        "mochi",
+        "moochi",
+        "muchi",
+        "hey mochi",
+        "hey moochi",
+        "hi mochi"
+    }; // Add variations here
+
     [SerializeField] private float wakeWordCheckInterval = 2.0f;
     [SerializeField] private float delayAfterWakeWord = 0.5f;
 
@@ -27,6 +41,9 @@ public class STT_Input_WakeWord : STT_OpenAI
     [Header("Flag Quiz Integration")]
     [SerializeField] private FlagQuizManager flagQuizManager;
     //[SerializeField] private bool isInQuizMode = true;
+
+    [Header("Debug")]
+    [SerializeField] private bool verboseLogging = false;
 
     // Private state variables
     private bool isListeningForWakeWord = false;
@@ -56,6 +73,31 @@ public class STT_Input_WakeWord : STT_OpenAI
         if (llmOpenAI != null && llmOpenAI.ttsOpenAI != null)
         {
             llmOpenAI.ttsOpenAI.OnSpeechCompleted += OnAgentFinishedSpeaking;
+        }
+
+        // Ensure we have at least the primary wake word if the variations list is empty
+        if (wakeWordVariations.Count == 0 || !useMultipleWakeWords)
+        {
+            wakeWordVariations = new List<string>() { primaryWakeWord.ToLower() };
+        }
+        else
+        {
+            // Convert all wake words to lowercase for case-insensitive matching
+            for (int i = 0; i < wakeWordVariations.Count; i++)
+            {
+                wakeWordVariations[i] = wakeWordVariations[i].ToLower();
+            }
+
+            // Make sure the primary wake word is in the list
+            if (!wakeWordVariations.Contains(primaryWakeWord.ToLower()))
+            {
+                wakeWordVariations.Add(primaryWakeWord.ToLower());
+            }
+        }
+
+        if (verboseLogging)
+        {
+            Debug.Log($"Wake word variations ({wakeWordVariations.Count}): {string.Join(", ", wakeWordVariations)}");
         }
 
         StartListeningForWakeWord();
@@ -156,7 +198,7 @@ public class STT_Input_WakeWord : STT_OpenAI
             // Check max recording time
             if (recordingTimer > maxRecordingTime)
             {
-                Debug.Log("Max recording time reached - stopping recording");
+                if (verboseLogging) Debug.Log("Max recording time reached - stopping recording");
                 StopRecording();
                 yield break;
             }
@@ -164,7 +206,7 @@ public class STT_Input_WakeWord : STT_OpenAI
             // Get current volume in dB
             lastVolumeDb = GetMicrophoneVolumeDb();
 
-            if (Time.frameCount % 10 == 0) // Log every 10 frames
+            if (verboseLogging && Time.frameCount % 10 == 0) // Log every 10 frames
             {
                 Debug.Log($"Volume: {lastVolumeDb:F1} dB, Speech: {speechDetected}, SilenceTimer: {silenceTimer:F2}");
             }
@@ -174,7 +216,7 @@ public class STT_Input_WakeWord : STT_OpenAI
             {
                 if (!speechDetected)
                 {
-                    Debug.Log($"Speech detected at {lastVolumeDb:F1} dB");
+                    if (verboseLogging) Debug.Log($"Speech detected at {lastVolumeDb:F1} dB");
                     speechDetected = true;
                 }
                 silenceTimer = 0f; // Reset silence timer when speech detected
@@ -186,7 +228,7 @@ public class STT_Input_WakeWord : STT_OpenAI
 
                 if (silenceTimer >= silenceDuration)
                 {
-                    Debug.Log($"Silence threshold reached after {recordingTimer:F1}s of recording");
+                    if (verboseLogging) Debug.Log($"Silence threshold reached after {recordingTimer:F1}s of recording");
                     StopRecording();
                     yield break;
                 }
@@ -195,7 +237,7 @@ public class STT_Input_WakeWord : STT_OpenAI
             // Check for speech start timeout
             if (!speechDetected && speechStartTimer >= speechStartTimeout)
             {
-                Debug.Log("Speech start timeout reached - stopping recording");
+                if (verboseLogging) Debug.Log("Speech start timeout reached - stopping recording");
                 StopRecording();
                 yield break;
             }
@@ -211,6 +253,8 @@ public class STT_Input_WakeWord : STT_OpenAI
         wakeWordListeningClip = Microphone.Start(null, true, 10, 16000);
         isListeningForWakeWord = true;
         lastSamplePosition = 0;
+
+        if (verboseLogging) Debug.Log("Started listening for wake word");
     }
 
     private void StopListeningForWakeWord()
@@ -222,6 +266,8 @@ public class STT_Input_WakeWord : STT_OpenAI
 
         isListeningForWakeWord = false;
         wakeWordListeningClip = null;
+
+        if (verboseLogging) Debug.Log("Stopped listening for wake word");
     }
 
     private void CheckForWakeWord()
@@ -269,12 +315,35 @@ public class STT_Input_WakeWord : STT_OpenAI
             if (req.result == UnityWebRequest.Result.Success)
             {
                 var stt = JsonUtility.FromJson<SpeechToTextData>(req.downloadHandler.text);
-                if (stt != null && !string.IsNullOrEmpty(stt.text) && stt.text.ToLower().Contains(wakeWord.ToLower()))
+                if (stt != null && !string.IsNullOrEmpty(stt.text))
                 {
-                    Debug.Log($"Wake word '{wakeWord}' detected!");
-                    StopListeningForWakeWord();
-                    waitingToStartRecording = true;
-                    wakeWordDetectedTime = Time.time;
+                    string transcribedText = stt.text.ToLower();
+
+                    // Check against all wake word variations
+                    bool wakeWordDetected = false;
+                    string detectedVariation = "";
+
+                    foreach (string variation in wakeWordVariations)
+                    {
+                        if (transcribedText.Contains(variation))
+                        {
+                            wakeWordDetected = true;
+                            detectedVariation = variation;
+                            break;
+                        }
+                    }
+
+                    if (wakeWordDetected)
+                    {
+                        Debug.Log($"Wake word variation '{detectedVariation}' detected in: '{transcribedText}'");
+                        StopListeningForWakeWord();
+                        waitingToStartRecording = true;
+                        wakeWordDetectedTime = Time.time;
+                    }
+                    else if (verboseLogging)
+                    {
+                        Debug.Log($"Heard: '{transcribedText}' but no wake word detected");
+                    }
                 }
             }
         }
@@ -313,7 +382,7 @@ public class STT_Input_WakeWord : STT_OpenAI
         }
         recordingCoroutine = StartCoroutine(RecordingCoroutine());
 
-        Debug.Log("Started recording, waiting for speech...");
+        if (verboseLogging) Debug.Log("Started recording, waiting for speech...");
     }
 
     private void StopRecording()
@@ -331,7 +400,7 @@ public class STT_Input_WakeWord : STT_OpenAI
 
         if (audioSource.clip != null && audioSource.clip.length > 0 && recordingTimer > minimumRecordingLength)
         {
-            Debug.Log($"Stopping recording after {recordingTimer:F1}s");
+            if (verboseLogging) Debug.Log($"Stopping recording after {recordingTimer:F1}s");
 
             wavObject.ConvertClipToWav(audioSource.clip);
             currentState = ConversationState.Processing;
@@ -347,7 +416,7 @@ public class STT_Input_WakeWord : STT_OpenAI
         }
         else
         {
-            Debug.Log("Recording too short or no audio recorded");
+            if (verboseLogging) Debug.Log("Recording too short or no audio recorded");
             currentState = ConversationState.Ready;
             isProcessingInput = false;
             UpdateVisualState();
@@ -385,7 +454,7 @@ public class STT_Input_WakeWord : STT_OpenAI
 
                 if (!string.IsNullOrEmpty(stt.text))
                 {
-                    Debug.Log("Transcribed: " + stt.text);
+                    if (verboseLogging) Debug.Log("Transcribed: " + stt.text);
 
                     // Send to LLM
                     llmOpenAI.TextToLLM(stt.text);

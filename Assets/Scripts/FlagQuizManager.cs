@@ -2020,9 +2020,24 @@ public class FlagQuizManager : MonoBehaviour
         ShowCurrentContent();
     }
 
+
+
     public void SelectOption(int clickedOption)
     {
         Debug.Log("Selected option: " + clickedOption);
+
+        // If we're already showing feedback, don't allow further selections
+        if (correctFeedbackPanel != null && correctFeedbackPanel.activeSelf)
+        {
+            Debug.Log("Ignoring option selection - already showing feedback");
+            return;
+        }
+
+        if (incorrectFeedbackPanel != null && incorrectFeedbackPanel.activeSelf)
+        {
+            Debug.Log("Ignoring option selection - already showing feedback");
+            return;
+        }
 
         // Record the selection in UXF
         if (experimentController != null)
@@ -2048,10 +2063,22 @@ public class FlagQuizManager : MonoBehaviour
 
         Debug.Log("User chose the option " + clickedOption);
 
-        // Hide options panel
+        // Hide options panel ONLY AFTER selection is confirmed
         if (optionsPanel != null)
         {
             optionsPanel.SetActive(false);
+        }
+
+        // Also disable individual option buttons for extra safety
+        if (optionButtons != null)
+        {
+            foreach (GameObject option in optionButtons)
+            {
+                if (option != null)
+                {
+                    option.SetActive(false); // Completely hide each option button
+                }
+            }
         }
 
         // Hide the current content panel

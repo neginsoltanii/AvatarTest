@@ -194,12 +194,6 @@ public class STT_Input_Controller : STT_OpenAI
         }
     }
 
-    // Add method to toggle between quiz mode and casual conversation mode
-    //public void ToggleQuizMode(bool quizMode)
-    //{
-    //    isInQuizMode = quizMode;
-    //    Debug.Log("Quiz mode set to: " + isInQuizMode);
-    //}
 
     protected override void OnDestroy()
     {
