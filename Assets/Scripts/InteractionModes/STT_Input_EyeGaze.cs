@@ -485,6 +485,64 @@ public class STT_Input_EyeGaze : STT_OpenAI
         speechDetected = false;
     }
 
+    //private IEnumerator UploadAndTranscribe()
+    //{
+    //    WWWForm form = new WWWForm();
+    //    form.AddBinaryData("file", wavObject.stream.ToArray(), "audio.wav", "audio/wav");
+    //    form.AddField("model", "whisper-1");
+
+    //    using (UnityWebRequest req = UnityWebRequest.Post("https://api.openai.com/v1/audio/transcriptions", form))
+    //    {
+    //        req.SetRequestHeader("Authorization", "Bearer " + llmOpenAI.GetAPIKey());
+
+    //        yield return req.SendWebRequest();
+
+    //        if (req.result == UnityWebRequest.Result.Success)
+    //        {
+    //            var stt = JsonUtility.FromJson<SpeechToTextData>(req.downloadHandler.text);
+
+    //            if (!string.IsNullOrEmpty(stt.text))
+    //            {
+    //                Debug.Log("Transcribed: " + stt.text);
+
+    //                llmOpenAI.TextToLLM(stt.text);
+
+    //                if (flagQuizManager != null && isInQuizMode)
+    //                {
+    //                    flagQuizManager.TriggerAgent();
+    //                }
+    //            }
+    //            else
+    //            {
+    //                Debug.LogWarning("Empty transcription result");
+    //                currentState = ConversationState.Ready;
+    //                isProcessingInput = false;
+    //                UpdateVisualState();
+
+    //                if (flagQuizManager != null && isInQuizMode)
+    //                {
+    //                    flagQuizManager.SetAgentBusyState(false);
+    //                }
+    //            }
+    //        }
+    //        else
+    //        {
+    //            Debug.LogError("STT API Request failed: " + req.error);
+    //            currentState = ConversationState.Ready;
+    //            isProcessingInput = false;
+    //            UpdateVisualState();
+
+    //            if (flagQuizManager != null && isInQuizMode)
+    //            {
+    //                flagQuizManager.SetAgentBusyState(false);
+    //            }
+    //        }
+
+    //        currentState = ConversationState.Ready;
+    //        UpdateVisualState();
+    //    }
+    //}
+
     private IEnumerator UploadAndTranscribe()
     {
         WWWForm form = new WWWForm();
@@ -504,6 +562,10 @@ public class STT_Input_EyeGaze : STT_OpenAI
                 if (!string.IsNullOrEmpty(stt.text))
                 {
                     Debug.Log("Transcribed: " + stt.text);
+
+                    // Record transcription in experiment controller
+                    if (experimentController != null)
+                        experimentController.RecordTranscribedSpeech(stt.text);
 
                     llmOpenAI.TextToLLM(stt.text);
 
@@ -543,9 +605,23 @@ public class STT_Input_EyeGaze : STT_OpenAI
         }
     }
 
+    //public override void HandleLLMResponse(string response)
+    //{
+    //    base.HandleLLMResponse(response);
+
+    //    if (flagQuizManager != null && isInQuizMode)
+    //    {
+    //        flagQuizManager.SetAgentBusyState(true);
+    //    }
+    //}
+
     public override void HandleLLMResponse(string response)
     {
         base.HandleLLMResponse(response);
+
+        // Record LLM response in experiment controller
+        if (experimentController != null)
+            experimentController.RecordLLMResponse(response);
 
         if (flagQuizManager != null && isInQuizMode)
         {

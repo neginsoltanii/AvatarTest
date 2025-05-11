@@ -716,4 +716,67 @@ public class ExperimentController : MonoBehaviour
         currentActivationStartTime = 0f;
     }
 
+    //Converstaion Transcript
+    public void RecordTranscribedSpeech(string text)
+    {
+        if (verboseLogging)
+            Debug.Log($"[ExperimentController] Recording transcribed speech: {text}");
+
+        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            try
+            {
+                int activationCount = 0;
+                if (session.CurrentTrial.result.ContainsKey("activation_count"))
+                {
+                    activationCount = (int)session.CurrentTrial.result["activation_count"];
+                }
+
+                session.CurrentTrial.result[$"transcription_{activationCount}"] = text;
+
+                if (verboseLogging)
+                    Debug.Log($"[ExperimentController] Stored transcription for activation {activationCount}");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("Error recording transcription: " + e.Message);
+            }
+        }
+        else
+        {
+            Debug.LogWarning("Cannot record transcription - session not initialized or no current trial");
+        }
+    }
+
+    public void RecordLLMResponse(string response)
+    {
+        if (verboseLogging)
+            Debug.Log($"[ExperimentController] Recording LLM response: {response}");
+
+        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            try
+            {
+                int activationCount = 0;
+                if (session.CurrentTrial.result.ContainsKey("activation_count"))
+                {
+                    activationCount = (int)session.CurrentTrial.result["activation_count"];
+                }
+
+                session.CurrentTrial.result[$"llm_response_{activationCount}"] = response;
+
+                if (verboseLogging)
+                    Debug.Log($"[ExperimentController] Stored LLM response for activation {activationCount}");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("Error recording LLM response: " + e.Message);
+            }
+        }
+        else
+        {
+            Debug.LogWarning("Cannot record LLM response - session not initialized or no current trial");
+        }
+    }
+
 }

@@ -5397,10 +5397,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Say the word "Mochi" to  interact with the agent.
+  m_text: 'Say the word "Atlas" or "Hey, Atlas" to  interact with the agent.
 
-    Once it starts
-    listening, start speaking.'
+    Once
+    it starts listening, start speaking.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -18350,7 +18350,6 @@ MonoBehaviour:
   maxRecordingTime: 60
   cooldownAfterResponse: 1
   flagQuizManager: {fileID: 0}
-  experimentController: {fileID: 0}
   verboseLogging: 0
 --- !u!1 &1096236213
 GameObject:
@@ -30120,7 +30119,7 @@ Transform:
   m_GameObject: {fileID: 1949691300}
   serializedVersion: 2
   m_LocalRotation: {x: 0.023305275, y: 0.9982644, z: 0.0021097525, w: 0.054044336}
-  m_LocalPosition: {x: 1.065, y: -0.059, z: 0.47}
+  m_LocalPosition: {x: 1.065, y: 0.1, z: 0.47}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -31805,16 +31804,16 @@ MonoBehaviour:
   recordingColor: {r: 0, g: 1, b: 0, a: 1}
   processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   stateText: {fileID: 1483865942}
-  experimentController: {fileID: 0}
-  primaryWakeWord: mochi
+  experimentController: {fileID: 1778914596}
+  primaryWakeWord: atlas
   useMultipleWakeWords: 1
   wakeWordVariations:
-  - mochi
-  - moochi
-  - muchi
-  - hey mochi
-  - hey moochi
-  - hi mochi
+  - atlas
+  - at last
+  - atlus
+  - hey atlas
+  - hey atlus
+  - hi atlas
   wakeWordCheckInterval: 2
   delayAfterWakeWord: 0.5
   speechStartTimeout: 5
@@ -31826,7 +31825,6 @@ MonoBehaviour:
   maxRecordingTime: 60
   cooldownAfterResponse: 1
   flagQuizManager: {fileID: 826612730}
-  experimentController: {fileID: 0}
   verboseLogging: 0
 --- !u!1 &2005779977
 GameObject:
