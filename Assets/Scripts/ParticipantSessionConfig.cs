@@ -894,6 +894,22 @@ public class ParticipantSessionConfig : MonoBehaviour
         currentSceneName = SceneManager.GetActiveScene().name;
         return currentSceneName;
     }
+
+    // Add this NEW method to ParticipantSessionConfig
+    public string GetNextSceneNamePreview()
+    {
+        // Return next scene name WITHOUT incrementing
+        int nextIndex = currentSceneIndex + 1;
+
+        if (nextIndex < sequenceScenes.Length)
+        {
+            return sequenceScenes[nextIndex];
+        }
+        else
+        {
+            return "Controller"; // or whatever your end scene is
+        }
+    }
 }
 
 #if UNITY_EDITOR

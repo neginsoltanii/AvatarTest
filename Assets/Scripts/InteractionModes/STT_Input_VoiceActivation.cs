@@ -455,8 +455,15 @@ public class STT_Input_VoiceActivation : STT_OpenAI
                     if (showDebugLogs) Debug.Log("Transcribed: " + stt.text);
 
                     // Record transcription in experiment controller
+                    //if (experimentController != null)
+                    //    experimentController.RecordTranscribedSpeech(stt.text);
+
+                    // Get current clue number from FlagQuizManager
+                    int currentClue = flagQuizManager != null ? flagQuizManager.currentClueIndex + 1 : 1;
+
+                    // Record transcription with clue number
                     if (experimentController != null)
-                        experimentController.RecordTranscribedSpeech(stt.text);
+                        experimentController.RecordTranscribedSpeech(stt.text, currentClue);
 
                     // Send to LLM
                     llmOpenAI.TextToLLM(stt.text);
@@ -537,8 +544,12 @@ public class STT_Input_VoiceActivation : STT_OpenAI
         base.HandleLLMResponse(response);
 
         // Record LLM response in experiment controller
+        // Get current clue number from FlagQuizManager
+        int currentClue = flagQuizManager != null ? flagQuizManager.currentClueIndex + 1 : 1;
+
+        // Record LLM response with clue number
         if (experimentController != null)
-            experimentController.RecordLLMResponse(response);
+            experimentController.RecordLLMResponse(response, currentClue);
 
         // Make sure the flag quiz manager knows we're busy
         if (flagQuizManager != null && isInQuizMode)

@@ -1,3 +1,412 @@
+
+
+
+//using System.Collections;
+//using System.Collections.Generic;
+//using UnityEngine;
+//using UnityEngine.SceneManagement;
+//using UXF;
+
+//public class ExperimentController : MonoBehaviour
+//{
+//    public Session session;
+//    public FlagQuizManager flagQuizManager;
+//    public STT_OpenAI sttController;
+
+//    [Header("Participant Info")]
+//    public string participantId = "001";
+
+//    [Header("Scene-Specific Settings")]
+//    public string interactionMethod = "Controller";
+
+//    [Header("Debug")]
+//    public bool verboseLogging = true;
+//    public bool useUXF = true; // Toggle UXF on/off for testing
+//    public bool safeModeEnabled = true;
+
+//    private bool experimentStarted = false;
+
+//    // Simple data collection without complex trial management
+//    private Dictionary<string, object> sessionData = new Dictionary<string, object>();
+//    private List<Dictionary<string, object>> flagResults = new List<Dictionary<string, object>>();
+//    private Dictionary<string, object> currentFlagData = new Dictionary<string, object>();
+
+//    // Track which flag we're on
+//    private int totalFlagsInScene = 0;
+//    private bool sessionCompleted = false;
+
+//    void Awake()
+//    {
+//        // Fix multiple EventSystems - critical for VR
+//        var eventSystems = FindObjectsOfType<UnityEngine.EventSystems.EventSystem>();
+//        if (eventSystems.Length > 1)
+//        {
+//            Debug.LogWarning($"Found {eventSystems.Length} EventSystems - keeping only one");
+//            for (int i = 1; i < eventSystems.Length; i++)
+//            {
+//                eventSystems[i].enabled = false;
+//            }
+//        }
+//    }
+
+//    void Start()
+//    {
+//        if (verboseLogging)
+//            Debug.Log("[ExperimentController] Start called");
+
+//        // Auto-assign components
+//        if (session == null)
+//            session = FindObjectOfType<Session>();
+
+//        if (flagQuizManager == null)
+//            flagQuizManager = FindObjectOfType<FlagQuizManager>();
+
+//        // Auto-detect interaction method
+//        if (string.IsNullOrEmpty(interactionMethod))
+//        {
+//            string currentSceneName = SceneManager.GetActiveScene().name;
+//            if (currentSceneName.Contains("Controller"))
+//                interactionMethod = "Controller";
+//            else if (currentSceneName.Contains("EyeGaze"))
+//                interactionMethod = "EyeGaze";
+//            else if (currentSceneName.Contains("WakeWord"))
+//                interactionMethod = "WakeWord";
+//            else if (currentSceneName.Contains("VoiceActivation"))
+//                interactionMethod = "VoiceActivation";
+//        }
+
+//        // Get participant ID
+//        if (ParticipantSessionConfig.instance != null)
+//        {
+//            participantId = ParticipantSessionConfig.instance.participantID;
+//        }
+
+//        // Get total number of flags for this scene
+//        if (flagQuizManager != null && flagQuizManager.dataFlagManager != null)
+//        {
+//            totalFlagsInScene = flagQuizManager.dataFlagManager.quizFlags.Count;
+//            Debug.Log($"[ExperimentController] Found {totalFlagsInScene} flags in this scene");
+//        }
+
+//        // Initialize session data
+//        sessionData["interaction_method"] = interactionMethod;
+//        sessionData["participant_id"] = participantId;
+//        sessionData["start_time"] = System.DateTime.Now.ToString();
+//        sessionData["unity_scene"] = SceneManager.GetActiveScene().name;
+//        sessionData["total_flags_in_scene"] = totalFlagsInScene;
+//    }
+
+//    // Simple experiment start - minimal UXF impact
+//    public void StartExperiment()
+//    {
+//        if (experimentStarted)
+//            return;
+
+//        experimentStarted = true;
+//        Debug.Log("[ExperimentController] Starting experiment");
+
+//        if (useUXF && session != null)
+//        {
+//            try
+//            {
+//                // Create ONLY ONE block with ONE trial for the entire scene
+//                // This trial will contain data for ALL flags in this scene
+//                session.CreateBlock(1);
+
+//                Dictionary<string, object> participantDetails = new Dictionary<string, object>
+//                {
+//                    { "interaction_method", interactionMethod },
+//                    { "participant_id", participantId },
+//                    { "scene_name", SceneManager.GetActiveScene().name },
+//                    { "total_flags", totalFlagsInScene }
+//                };
+
+//                session.Begin("FlagQuiz_" + interactionMethod, participantId, 1, participantDetails);
+//                session.FirstTrial.Begin();
+
+//                // Store initial trial info
+//                session.CurrentTrial.result["trial_type"] = "full_scene";
+//                session.CurrentTrial.result["scene_name"] = SceneManager.GetActiveScene().name;
+//                session.CurrentTrial.result["interaction_method"] = interactionMethod;
+
+//                Debug.Log("[ExperimentController] UXF Session started - ONE trial for entire scene");
+//            }
+//            catch (System.Exception e)
+//            {
+//                Debug.LogError("UXF Error (non-critical): " + e.Message);
+//                useUXF = false; // Disable UXF if it causes issues
+//            }
+//        }
+
+//        // Configure STT
+//        ConfigureInteractionMethod(interactionMethod);
+
+//        // Start first flag
+//        StartNewFlag();
+//    }
+
+//    // Track flag starts
+//    public void StartNewFlag()
+//    {
+//        currentFlagData.Clear();
+//        currentFlagData["flag_index"] = flagQuizManager.currentDataFlagIndex;
+//        currentFlagData["flag_start_time"] = Time.time;
+
+//        if (flagQuizManager.dataFlagManager != null &&
+//            flagQuizManager.currentDataFlagIndex < flagQuizManager.dataFlagManager.quizFlags.Count)
+//        {
+//            currentFlagData["flag_name"] = flagQuizManager.dataFlagManager.quizFlags[flagQuizManager.currentDataFlagIndex].flagName;
+//        }
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Started tracking flag {flagQuizManager.currentDataFlagIndex}");
+//    }
+
+//    // Simple recording methods that don't interfere with UI
+//    public void RecordCluePrompt(int clueNumber)
+//    {
+//        currentFlagData[$"clue_{clueNumber}_prompt_time"] = Time.time;
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Recorded prompt for clue {clueNumber}");
+//    }
+
+//    public void RecordClueResponse(int clueNumber, float responseTime)
+//    {
+//        currentFlagData[$"clue_{clueNumber}_response_time"] = responseTime;
+
+//        if (currentFlagData.ContainsKey($"clue_{clueNumber}_prompt_time"))
+//        {
+//            float promptTime = (float)currentFlagData[$"clue_{clueNumber}_prompt_time"];
+//            currentFlagData[$"clue_{clueNumber}_duration"] = responseTime - promptTime;
+//        }
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Recorded response for clue {clueNumber}");
+//    }
+
+//    public void RecordAnswer(int selectedOption, bool isCorrect)
+//    {
+//        currentFlagData["selected_option"] = selectedOption;
+//        currentFlagData["correct_answer"] = isCorrect;
+//        currentFlagData["answer_time"] = Time.time;
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Recorded answer: {selectedOption}, correct: {isCorrect}");
+//    }
+
+//    public void RecordTranscribedSpeech(string text, int clueNumber)
+//    {
+//        string key = $"clue_{clueNumber}_transcription";
+//        if (currentFlagData.ContainsKey(key))
+//        {
+//            currentFlagData[key] = currentFlagData[key] + " | " + text;
+//        }
+//        else
+//        {
+//            currentFlagData[key] = text;
+//        }
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Recorded transcription for clue {clueNumber}: {text}");
+//    }
+
+//    public void RecordLLMResponse(string response, int clueNumber)
+//    {
+//        string key = $"clue_{clueNumber}_response";
+//        if (currentFlagData.ContainsKey(key))
+//        {
+//            currentFlagData[key] = currentFlagData[key] + " | " + response;
+//        }
+//        else
+//        {
+//            currentFlagData[key] = response;
+//        }
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Recorded LLM response for clue {clueNumber}: {response}");
+//    }
+
+//    // Complete flag (called when clicking Next Flag)
+//    public void CompleteCurrentFlag()
+//    {
+//        currentFlagData["flag_end_time"] = Time.time;
+
+//        if (currentFlagData.ContainsKey("flag_start_time"))
+//        {
+//            float startTime = (float)currentFlagData["flag_start_time"];
+//            currentFlagData["flag_duration"] = Time.time - startTime;
+//        }
+
+//        // Store flag data
+//        flagResults.Add(new Dictionary<string, object>(currentFlagData));
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Completed flag {currentFlagData["flag_index"]}");
+
+//        // Update the single trial with current flag data
+//        // Don't end the trial - just update it with the latest flag info
+//        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
+//        {
+//            try
+//            {
+//                // Store this flag's data in the trial with a unique prefix
+//                string flagPrefix = $"flag_{flagQuizManager.currentDataFlagIndex}_";
+//                foreach (var pair in currentFlagData)
+//                {
+//                    session.CurrentTrial.result[flagPrefix + pair.Key] = pair.Value;
+//                }
+
+//                // Also update the count of completed flags
+//                session.CurrentTrial.result["flags_completed_so_far"] = flagResults.Count;
+
+//                if (verboseLogging)
+//                    Debug.Log($"[ExperimentController] Updated trial with flag {flagQuizManager.currentDataFlagIndex} data");
+//            }
+//            catch (System.Exception e)
+//            {
+//                Debug.LogWarning("UXF save warning: " + e.Message);
+//            }
+//        }
+//    }
+
+//    // Called when all flags are done
+//    public void CompleteSession()
+//    {
+//        if (sessionCompleted)
+//        {
+//            if (verboseLogging)
+//                Debug.Log("[ExperimentController] Session already completed");
+//            return;
+//        }
+
+//        sessionCompleted = true;
+//        sessionData["end_time"] = System.DateTime.Now.ToString();
+//        sessionData["total_flags"] = flagResults.Count;
+
+//        if (verboseLogging)
+//            Debug.Log("[ExperimentController] Completing session");
+
+//        // Save final session data to the single trial
+//        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
+//        {
+//            try
+//            {
+//                // Add session-level data
+//                foreach (var pair in sessionData)
+//                {
+//                    session.CurrentTrial.result["session_" + pair.Key] = pair.Value;
+//                }
+
+//                // Save all flags data as JSON for easy analysis
+//                string flagsJson = JsonUtility.ToJson(new FlagResultsWrapper { flags = flagResults });
+//                session.CurrentTrial.result["all_flags_data"] = flagsJson;
+
+//                // Mark session as complete
+//                session.CurrentTrial.result["session_complete"] = true;
+
+//                // NOW we can end the trial since we're done with all flags
+//                session.CurrentTrial.End();
+//                session.End();
+
+//                if (verboseLogging)
+//                    Debug.Log("[ExperimentController] UXF session and trial ended successfully");
+//            }
+//            catch (System.Exception e)
+//            {
+//                Debug.LogWarning("UXF end warning: " + e.Message);
+//            }
+//        }
+//    }
+
+//    // Simple activation tracking
+//    private float activationStartTime;
+//    private int activationCount = 0;
+
+//    public void RecordAgentActivationStart()
+//    {
+//        activationStartTime = Time.time;
+//        activationCount++;
+//        currentFlagData[$"activation_{activationCount}_start"] = activationStartTime;
+
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] Recorded activation start #{activationCount}");
+//    }
+
+//    public void RecordAgentActivationEnd()
+//    {
+//        if (activationStartTime > 0)
+//        {
+//            float duration = Time.time - activationStartTime;
+//            currentFlagData[$"activation_{activationCount}_duration"] = duration;
+
+//            if (verboseLogging)
+//                Debug.Log($"[ExperimentController] Recorded activation end #{activationCount}, duration: {duration:F2}s");
+//        }
+//    }
+
+//    // Simple configuration method
+//    private void ConfigureInteractionMethod(string method)
+//    {
+//        if (sttController == null)
+//            sttController = FindObjectOfType<STT_OpenAI>();
+
+//        if (sttController != null)
+//        {
+//            sttController.ToggleQuizMode(true);
+//            Debug.Log($"[ExperimentController] Configured for {method}");
+//        }
+//    }
+
+//    // Legacy methods to maintain compatibility
+//    public void CompleteCurrentTrial()
+//    {
+//        if (verboseLogging)
+//            Debug.Log("[ExperimentController] CompleteCurrentTrial called (will complete session)");
+
+//        CompleteSession();
+//    }
+
+//    public void OnNextFlagButtonClicked()
+//    {
+//        if (verboseLogging)
+//            Debug.Log("[ExperimentController] OnNextFlagButtonClicked called");
+
+//        // Don't do anything special - the flag switching is handled by CompleteCurrentFlag
+//    }
+
+//    public void OnEnterFinalSummary()
+//    {
+//        if (verboseLogging)
+//            Debug.Log("[ExperimentController] OnEnterFinalSummary called");
+//    }
+
+//    public void OnFinalInteractionButtonClicked(string nextSceneName)
+//    {
+//        if (verboseLogging)
+//            Debug.Log($"[ExperimentController] OnFinalInteractionButtonClicked: {nextSceneName}");
+//    }
+
+//    // Wrapper class for JSON serialization
+//    [System.Serializable]
+//    public class FlagResultsWrapper
+//    {
+//        public List<Dictionary<string, object>> flags;
+//    }
+
+//    // Clean up on destroy
+//    private void OnDestroy()
+//    {
+//        if (verboseLogging)
+//            Debug.Log("[ExperimentController] OnDestroy called");
+//    }
+//}
+
+
+
+
+//Newest 9:08
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,33 +423,28 @@ public class ExperimentController : MonoBehaviour
     public string participantId = "001";
 
     [Header("Scene-Specific Settings")]
-    public string interactionMethod = "Controller"; // Set this for each scene in Inspector
+    public string interactionMethod = "Controller";
 
     [Header("Debug")]
     public bool verboseLogging = true;
-    public bool safeModeEnabled = true; // Enable this to prevent UXF from interfering with UI
+    public bool useUXF = true;
+    public bool safeModeEnabled = true;
 
     private bool experimentStarted = false;
-    private bool inActiveClue = false; // Flag to track if we're in the middle of a clue
-    private bool inOptionSelection = false; // Track when user is selecting options
-    private bool inFeedbackScreen = false; // Track when showing correct/incorrect feedback
-    private bool inFinalSummary = false; // Track when in final summary screen
+    private bool sessionStarted = false;
+    private bool sessionEnded = false;
 
-    //The data I wanna record for thesis
-    [Header("Interaction Metrics")]
-    private int totalActivationCount = 0;
-    private float currentActivationStartTime = 0f;
-    private float totalActivationDuration = 0f;
-    private List<float> activationDurations = new List<float>();
-
+    // Track current trial data
+    private Dictionary<string, object> currentTrialData = new Dictionary<string, object>();
+    private int currentTrialNumber = 0;
+    private int totalFlagsInScene = 0;
 
     void Awake()
     {
-        // Fix multiple EventSystems if present
+        // Fix multiple EventSystems
         var eventSystems = FindObjectsOfType<UnityEngine.EventSystems.EventSystem>();
         if (eventSystems.Length > 1)
         {
-            Debug.LogWarning($"Found {eventSystems.Length} EventSystems - keeping only one");
             for (int i = 1; i < eventSystems.Length; i++)
             {
                 eventSystems[i].enabled = false;
@@ -50,32 +454,14 @@ public class ExperimentController : MonoBehaviour
 
     void Start()
     {
-        if (verboseLogging)
-            Debug.Log("[ExperimentController] Start called");
-
+        // Auto-assign components
         if (session == null)
-        {
             session = FindObjectOfType<Session>();
-            Debug.LogWarning("[ExperimentController] Session was auto-assigned via FindObjectOfType");
-        }
 
-        // Safety check
         if (flagQuizManager == null)
-        {
             flagQuizManager = FindObjectOfType<FlagQuizManager>();
 
-            if (flagQuizManager == null)
-            {
-                Debug.LogError("[ExperimentController] No FlagQuizManager found!");
-                return;
-            }
-            else
-            {
-                Debug.Log("[ExperimentController] FlagQuizManager auto-assigned");
-            }
-        }
-
-        // Auto-detect the current interaction method from the scene name if not set
+        // Auto-detect interaction method
         if (string.IsNullOrEmpty(interactionMethod))
         {
             string currentSceneName = SceneManager.GetActiveScene().name;
@@ -87,696 +473,293 @@ public class ExperimentController : MonoBehaviour
                 interactionMethod = "WakeWord";
             else if (currentSceneName.Contains("VoiceActivation"))
                 interactionMethod = "VoiceActivation";
-
-            Debug.Log("[ExperimentController] Auto-detected interaction method: " + interactionMethod);
         }
 
-        // Setup session events
-        session.onTrialBegin.AddListener(OnUXFTrialBegin);
-        session.onTrialEnd.AddListener(OnUXFTrialEnd);
-
-        // Find and connect to the TTS component
-        LLM_OpenAI llmComponent = FindObjectOfType<LLM_OpenAI>();
-        if (llmComponent != null && llmComponent.ttsOpenAI != null)
-        {
-            // Add our speech completion listener
-            llmComponent.ttsOpenAI.OnSpeechCompleted -= OnAgentFinishedSpeaking;
-            llmComponent.ttsOpenAI.OnSpeechCompleted += OnAgentFinishedSpeaking;
-
-            if (verboseLogging)
-                Debug.Log("[ExperimentController] Connected to TTS speech completion event");
-        }
-        else
-        {
-            Debug.LogWarning("[ExperimentController] Could not find LLM_OpenAI or TTS component");
-        }
-
-        // Get participant ID from ParticipantSessionConfig if available
+        // Get participant ID
         if (ParticipantSessionConfig.instance != null)
         {
             participantId = ParticipantSessionConfig.instance.participantID;
-            Debug.Log("[ExperimentController] Using participant ID from ParticipantSessionConfig: " + participantId);
         }
-    }
 
-    // This method tracks when agent finishes speaking
-    private void OnAgentFinishedSpeaking()
-    {
-        if (verboseLogging)
-            Debug.Log("[ExperimentController] Agent finished speaking");
-
-        inActiveClue = false;
-
-        // Check if we're on the last clue
-        CheckIfLastClue();
-
-        // Forward the event to flag quiz manager
-        if (flagQuizManager != null)
+        // Get total number of flags for this scene
+        if (flagQuizManager != null && flagQuizManager.dataFlagManager != null)
         {
-            flagQuizManager.OnAgentFinishedSpeaking();
+            totalFlagsInScene = flagQuizManager.dataFlagManager.quizFlags.Count;
         }
     }
 
-    // Helper method to check if we're on the last clue
-    private void CheckIfLastClue()
-    {
-        // Check if we're on the last clue index
-        if (flagQuizManager.currentClueIndex >= 3) // Assuming 4 clues (0-3)
-        {
-            inOptionSelection = true;
-            if (verboseLogging)
-                Debug.Log("[ExperimentController] Final clue complete - now in option selection phase");
-        }
-    }
-
-    // Called by FlagQuizManager.OnStartButtonClicked()
     public void StartExperiment()
     {
-        if (experimentStarted)
-            return;
+        if (experimentStarted) return;
 
         experimentStarted = true;
 
-        if (verboseLogging)
-            Debug.Log("[ExperimentController] Starting experiment");
-
-        // Store current UI state
-        bool currentAgentResponded = flagQuizManager.agentHasResponded;
-        int currentClueIndex = flagQuizManager.currentClueIndex;
-
-        // Create participant details
-        Dictionary<string, object> participantDetails = new Dictionary<string, object>
+        if (useUXF && session != null)
         {
-            { "date", System.DateTime.Now.ToString("yyyy-MM-dd") },
-            { "interactionMethod", interactionMethod },
-            { "participantId", participantId }
-        };
-
-        // Create block with 1 flag (or however many you want in this scene)
-        session.CreateBlock(1);
-        session.blocks[0].settings.SetValue("interactionMethod", interactionMethod);
-
-        // Begin session with scene-specific name
-        try
-        {
-            string sessionName = "FlagQuiz_" + interactionMethod;
-            session.Begin(sessionName, participantId, 1, participantDetails);
-            Debug.Log("[ExperimentController] UXF Session started: " + sessionName);
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError("Error starting session: " + e.Message);
-        }
-
-        // Configure for this specific interaction method
-        ConfigureInteractionMethod(interactionMethod);
-
-        // Begin first trial
-        try
-        {
-            session.FirstTrial.Begin();
-            Debug.Log("[ExperimentController] First trial started");
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError("Error beginning first trial: " + e.Message);
-        }
-
-        // Restore original UI state if needed
-        if (currentClueIndex > 0 || currentAgentResponded)
-        {
-            if (verboseLogging)
-                Debug.Log($"[ExperimentController] Restoring UI state: clueIndex={currentClueIndex}, agentResponded={currentAgentResponded}");
-
-            flagQuizManager.agentHasResponded = currentAgentResponded;
-            flagQuizManager.currentClueIndex = currentClueIndex;
-        }
-    }
-
-    // Enhanced configuration method
-    private void ConfigureInteractionMethod(string method)
-    {
-        // First find the STT controller if not assigned
-        if (sttController == null)
-        {
-            sttController = FindObjectOfType<STT_OpenAI>();
-            if (sttController == null)
-            {
-                Debug.LogError("No STT_OpenAI component found in scene!");
-                return;
-            }
-        }
-
-        Debug.Log($"Configuring for interaction method: {method}");
-
-        // Enable quiz mode for all methods
-        sttController.ToggleQuizMode(true);
-
-        // Configure method-specific settings
-        switch (method)
-        {
-            case "Controller":
-                // Find STT_Input_Controller
-                var controllerSTT = FindObjectOfType<STT_Input_Controller>();
-                if (controllerSTT != null)
-                {
-                    Debug.Log("Found and configured Controller STT");
-                }
-                break;
-
-            case "EyeGaze":
-                // Find Eye Gaze STT
-                var eyeGazeSTT = FindObjectOfType<STT_Input_EyeGaze>();
-                if (eyeGazeSTT != null)
-                {
-                    Debug.Log("Found and configured EyeGaze STT");
-                }
-                break;
-
-            case "WakeWord":
-                // Find Wake Word STT
-                var wakeWordSTT = FindObjectOfType<STT_Input_WakeWord>();
-                if (wakeWordSTT != null)
-                {
-                    Debug.Log("Found and configured WakeWord STT");
-                }
-                break;
-
-            case "VoiceActivation":
-                // Find Voice Detection STT
-                var voiceActivationSTT = FindObjectOfType<STT_Input_VoiceActivation>();
-                if (voiceActivationSTT != null)
-                {
-                    Debug.Log("Found and configured VoiceActivation STT");
-                }
-                break;
-
-            default:
-                Debug.LogWarning($"Unknown interaction method: {method}");
-                break;
-        }
-    }
-
-    public void OnUXFTrialBegin(Trial trial)
-    {
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] OnUXFTrialBegin - trial #{trial.number}");
-
-        // CRITICAL: Never reset UI state if we're in the middle of interactive flows
-        if ((inActiveClue || inOptionSelection || inFeedbackScreen || inFinalSummary) && safeModeEnabled)
-        {
-            Debug.LogWarning("[ExperimentController] In active UI state - preserving all UI state!");
-            return;
-        }
-
-        // Store the current state before making changes
-        int previousClueIndex = flagQuizManager.currentClueIndex;
-        bool previousAgentResponded = flagQuizManager.agentHasResponded;
-        int previousCluesProvided = flagQuizManager.totalCluesProvided;
-
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Before changes - clueIndex: {previousClueIndex}, " +
-                  $"agentResponded: {previousAgentResponded}, cluesProvided: {previousCluesProvided}");
-
-        // Only reset UI state for the first trial
-        if (trial.number == 1 && safeModeEnabled)
-        {
-            // Set up flag for initial trial
-            flagQuizManager.currentDataFlagIndex = 0; // Start with the first flag
-
-            // Only reset clue index if we're sure we're starting a new session
-            if (previousClueIndex == 0)
-            {
-                flagQuizManager.currentClueIndex = 0;     // Reset clue index
-                flagQuizManager.totalCluesProvided = 0;   // Reset clue tracking
-                flagQuizManager.InitializePanels();
-            }
-            else
-            {
-                if (verboseLogging)
-                    Debug.Log("[ExperimentController] Preserving non-zero clue index");
-            }
-        }
-        else
-        {
-            // For subsequent trials, NEVER reset values that would affect the UI state
-            if (verboseLogging)
-                Debug.Log("[ExperimentController] Preserving UI state - not initial trial");
-        }
-
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] After changes - clueIndex: {flagQuizManager.currentClueIndex}, " +
-                  $"agentResponded: {flagQuizManager.agentHasResponded}, cluesProvided: {flagQuizManager.totalCluesProvided}");
-    }
-
-    public void OnUXFTrialEnd(Trial trial)
-    {
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] OnUXFTrialEnd - trial #{trial.number}");
-
-        // CRITICAL: Never end a trial if we're in any interactive UI state
-        if ((inActiveClue || inOptionSelection || inFeedbackScreen) && safeModeEnabled && !inFinalSummary)
-        {
-            Debug.LogWarning("[ExperimentController] Prevented trial end during active UI state!");
-            return;
-        }
-
-        // Only end the session if we're really at the last trial
-        if (trial == session.CurrentBlock.lastTrial)
-        {
-            if (verboseLogging)
-                Debug.Log("[ExperimentController] End of block reached - ending session");
-
             try
             {
-                session.End();
-                Debug.Log("[ExperimentController] Session ended successfully");
+                if (!sessionStarted)
+                {
+                    // Create a block with the number of trials equal to number of flags
+                    session.CreateBlock(totalFlagsInScene);
+
+                    Dictionary<string, object> participantDetails = new Dictionary<string, object>
+                    {
+                        { "interaction_method", interactionMethod },
+                        { "participant_id", participantId },
+                        { "scene_name", SceneManager.GetActiveScene().name },
+                        { "total_flags", totalFlagsInScene }
+                    };
+
+                    session.Begin("FlagQuiz_" + interactionMethod, participantId, 1, participantDetails);
+                    sessionStarted = true;
+                }
+
+                // Start first trial
+                StartFirstTrial();
             }
             catch (System.Exception e)
             {
-                Debug.LogError("Error ending session: " + e.Message);
+                useUXF = false;
             }
         }
-        else
-        {
-            // Store important UI state before trial transition
-            if (verboseLogging)
-                Debug.Log("[ExperimentController] Moving to next trial");
 
-            // Store current UI state before transitioning
-            bool wasAgentResponded = flagQuizManager.agentHasResponded;
-            int wasClueIndex = flagQuizManager.currentClueIndex;
-            int wasCluesProvided = flagQuizManager.totalCluesProvided;
+        // Configure STT
+        ConfigureInteractionMethod(interactionMethod);
+    }
+
+    private void StartFirstTrial()
+    {
+        if (useUXF && session != null && session.hasInitialised)
+        {
+            currentTrialNumber = 1;
+
+            // Begin first trial
+            session.FirstTrial.Begin();
+
+            // Set up trial info
+            session.CurrentTrial.result["trial_number"] = currentTrialNumber;
+            session.CurrentTrial.result["flag_index"] = flagQuizManager.currentDataFlagIndex;
+            session.CurrentTrial.result["interaction_method"] = interactionMethod;
+            session.CurrentTrial.result["flag_start_time"] = Time.time;
+
+            if (flagQuizManager.dataFlagManager != null &&
+                flagQuizManager.currentDataFlagIndex < flagQuizManager.dataFlagManager.quizFlags.Count)
+            {
+                session.CurrentTrial.result["flag_name"] =
+                    flagQuizManager.dataFlagManager.quizFlags[flagQuizManager.currentDataFlagIndex].flagName;
+            }
+        }
+    }
+
+    public void StartNextTrial()
+    {
+        if (useUXF && session != null && session.hasInitialised)
+        {
+            currentTrialNumber++;
 
             // Begin next trial
-            try
-            {
-                session.NextTrial.Begin();
-                Debug.Log("[ExperimentController] Next trial started");
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error beginning next trial: " + e.Message);
-            }
+            session.BeginNextTrial();
 
-            // Restore important UI state
-            if (safeModeEnabled)
-            {
-                flagQuizManager.agentHasResponded = wasAgentResponded;
-                flagQuizManager.currentClueIndex = wasClueIndex;
-                flagQuizManager.totalCluesProvided = wasCluesProvided;
+            // Set up trial info
+            session.CurrentTrial.result["trial_number"] = currentTrialNumber;
+            session.CurrentTrial.result["flag_index"] = flagQuizManager.currentDataFlagIndex;
+            session.CurrentTrial.result["interaction_method"] = interactionMethod;
+            session.CurrentTrial.result["flag_start_time"] = Time.time;
 
-                if (verboseLogging)
-                    Debug.Log($"[ExperimentController] Restored UI state after trial transition: " +
-                          $"agentResponded={wasAgentResponded}, clueIndex={wasClueIndex}");
+            if (flagQuizManager.dataFlagManager != null &&
+                flagQuizManager.currentDataFlagIndex < flagQuizManager.dataFlagManager.quizFlags.Count)
+            {
+                session.CurrentTrial.result["flag_name"] =
+                    flagQuizManager.dataFlagManager.quizFlags[flagQuizManager.currentDataFlagIndex].flagName;
             }
         }
     }
 
-    // Record data methods
     public void RecordCluePrompt(int clueNumber)
     {
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Recording prompt for clue #{clueNumber}");
-
-        // Mark that we're in an active clue
-        inActiveClue = true;
-
-        // Clear other interactive states
-        inOptionSelection = false;
-        inFeedbackScreen = false;
-        inFinalSummary = false;
-
-        // Make sure the session is initialized and has a current trial
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
         {
-            try
-            {
-                // Record the prompt time
-                session.CurrentTrial.result["prompt_time_" + clueNumber] = Time.time;
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error recording prompt time: " + e.Message);
-            }
-        }
-        else
-        {
-            Debug.LogWarning("Can't record prompt - session not initialized or no current trial");
+            session.CurrentTrial.result[$"clue_{clueNumber}_prompt_time"] = Time.time;
         }
     }
 
     public void RecordClueResponse(int clueNumber, float responseTime)
     {
-        // Debug what's happening
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Recording response for clue #{clueNumber} at time {responseTime}");
-
-        // Store current state before recording
-        bool wasAgentResponded = flagQuizManager.agentHasResponded;
-        int wasClueIndex = flagQuizManager.currentClueIndex;
-
-        // Make sure we have a valid session and trial
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
         {
-            try
+            session.CurrentTrial.result[$"clue_{clueNumber}_response_time"] = responseTime;
+
+            if (session.CurrentTrial.result.ContainsKey($"clue_{clueNumber}_prompt_time"))
             {
-                // Record the data
-                session.CurrentTrial.result["response_time_" + clueNumber] = responseTime;
-
-                if (session.CurrentTrial.result.ContainsKey("prompt_time_" + clueNumber))
-                {
-                    float promptTime = (float)session.CurrentTrial.result["prompt_time_" + clueNumber];
-                    session.CurrentTrial.result["response_duration_" + clueNumber] = responseTime - promptTime;
-                }
+                float promptTime = (float)session.CurrentTrial.result[$"clue_{clueNumber}_prompt_time"];
+                session.CurrentTrial.result[$"clue_{clueNumber}_duration"] = responseTime - promptTime;
             }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error recording response time: " + e.Message);
-            }
-        }
-        else
-        {
-            Debug.LogWarning("Can't record response - session not initialized or no current trial");
-        }
-
-        // Ensure we don't overwrite the UI state
-        if (safeModeEnabled)
-        {
-            flagQuizManager.agentHasResponded = wasAgentResponded;
-            flagQuizManager.currentClueIndex = wasClueIndex;
-
-            if (verboseLogging)
-                Debug.Log($"[ExperimentController] After recording, preserved state: agentHasResponded={flagQuizManager.agentHasResponded}, clueIndex={flagQuizManager.currentClueIndex}");
         }
     }
 
     public void RecordAnswer(int selectedOption, bool isCorrect)
     {
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Recording answer: option={selectedOption}, correct={isCorrect}");
-
-        // Store current state
-        bool wasAgentResponded = flagQuizManager.agentHasResponded;
-
-        // Make sure we have a valid session and trial
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
         {
-            try
-            {
-                // Record the response data
-                session.CurrentTrial.result["selected_option"] = selectedOption;
-                session.CurrentTrial.result["correct_answer"] = isCorrect;
+            session.CurrentTrial.result["selected_option"] = selectedOption;
+            session.CurrentTrial.result["correct_answer"] = isCorrect;
+            session.CurrentTrial.result["answer_time"] = Time.time;
+            session.CurrentTrial.result["flag_end_time"] = Time.time;
 
-                // Also record flag name for better data analysis
-                if (flagQuizManager.dataFlagManager != null &&
-                    flagQuizManager.currentDataFlagIndex < flagQuizManager.dataFlagManager.quizFlags.Count)
-                {
-                    session.CurrentTrial.result["flag_name"] =
-                        flagQuizManager.dataFlagManager.quizFlags[flagQuizManager.currentDataFlagIndex].flagName;
-                }
-            }
-            catch (System.Exception e)
+            // Calculate flag duration
+            if (session.CurrentTrial.result.ContainsKey("flag_start_time"))
             {
-                Debug.LogError("Error recording answer: " + e.Message);
+                float startTime = (float)session.CurrentTrial.result["flag_start_time"];
+                session.CurrentTrial.result["flag_duration"] = Time.time - startTime;
             }
         }
-        else
-        {
-            Debug.LogWarning("Can't record answer - session not initialized or no current trial");
-        }
-
-        // Restore state
-        if (safeModeEnabled)
-            flagQuizManager.agentHasResponded = wasAgentResponded;
-
-        // We're done with option selection, now enter feedback screen state
-        inOptionSelection = false;
-        inFeedbackScreen = true;
-
-        if (verboseLogging)
-            Debug.Log("[ExperimentController] Option selection complete, now in feedback screen");
     }
 
-    // Call this when the "Next Flag" button is pressed
+    public void RecordTranscribedSpeech(string text, int clueNumber)
+    {
+        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            string key = $"clue_{clueNumber}_transcription";
+            if (session.CurrentTrial.result.ContainsKey(key))
+            {
+                session.CurrentTrial.result[key] = session.CurrentTrial.result[key] + " | " + text;
+            }
+            else
+            {
+                session.CurrentTrial.result[key] = text;
+            }
+        }
+    }
+
+    public void RecordLLMResponse(string response, int clueNumber)
+    {
+        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            string key = $"clue_{clueNumber}_response";
+            if (session.CurrentTrial.result.ContainsKey(key))
+            {
+                session.CurrentTrial.result[key] = session.CurrentTrial.result[key] + " | " + response;
+            }
+            else
+            {
+                session.CurrentTrial.result[key] = response;
+            }
+        }
+    }
+
+    // Complete current trial (called when clicking Next Flag)
     public void CompleteCurrentTrial()
     {
-        if (verboseLogging)
-            Debug.Log("[ExperimentController] CompleteCurrentTrial called");
-
-        // Only complete trial if not in an interactive UI state
-        if ((inActiveClue || inOptionSelection) && safeModeEnabled && !inFinalSummary)
-        {
-            Debug.LogWarning("[ExperimentController] Prevented trial completion during active UI state!");
-            return;
-        }
-
-        // Now we're leaving the feedback screen
-        inFeedbackScreen = false;
-
-        // Only try to end the trial if the session is valid
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
+        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
         {
             try
             {
-                // Just force a save by ending the trial
+                // End current trial
                 session.CurrentTrial.End();
-                if (verboseLogging)
-                    Debug.Log("[ExperimentController] Trial ended - data should be saved automatically");
             }
             catch (System.Exception e)
             {
-                Debug.LogError("Error ending trial: " + e.Message);
+                // Continue even if there's an error
             }
-        }
-        else
-        {
-            Debug.LogWarning("Can't complete trial - session not initialized or no current trial");
         }
     }
 
-    // You can call this from FlagQuizManager to notify when Next Flag is clicked
+    // Called when all flags are done
+    public void CompleteSession()
+    {
+        if (useUXF && session != null && session.hasInitialised && !sessionEnded)
+        {
+            try
+            {
+                // End the session
+                session.End();
+                sessionEnded = true;
+            }
+            catch (System.Exception e)
+            {
+                // Continue even if there's an error
+            }
+        }
+    }
+
+    // Called when experiment is completely finished
+    public void EndExperiment()
+    {
+        if (useUXF && session != null && session.hasInitialised && !sessionEnded)
+        {
+            try
+            {
+                // Make sure current trial is ended
+                if (session.CurrentTrial != null)
+                {
+                    session.CurrentTrial.End();
+                }
+
+                // End the session
+                session.End();
+                sessionEnded = true;
+            }
+            catch (System.Exception e)
+            {
+                // Continue even if there's an error
+            }
+        }
+    }
+
+    // Simple activation tracking
+    private float activationStartTime;
+    private int activationCount = 0;
+
+    public void RecordAgentActivationStart()
+    {
+        activationStartTime = Time.time;
+        activationCount++;
+
+        if (useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            session.CurrentTrial.result[$"activation_{activationCount}_start"] = activationStartTime;
+        }
+    }
+
+    public void RecordAgentActivationEnd()
+    {
+        if (activationStartTime > 0 && useUXF && session != null && session.hasInitialised && session.CurrentTrial != null)
+        {
+            float duration = Time.time - activationStartTime;
+            session.CurrentTrial.result[$"activation_{activationCount}_duration"] = duration;
+        }
+    }
+
+    private void ConfigureInteractionMethod(string method)
+    {
+        if (sttController == null)
+            sttController = FindObjectOfType<STT_OpenAI>();
+
+        if (sttController != null)
+        {
+            sttController.ToggleQuizMode(true);
+        }
+    }
+
+    // Legacy methods to maintain compatibility
     public void OnNextFlagButtonClicked()
     {
-        if (verboseLogging)
-            Debug.Log("[ExperimentController] Next Flag button clicked");
-
-        // Reset all UI state flags as we're moving to a new flag
-        inActiveClue = false;
-        inOptionSelection = false;
-        inFeedbackScreen = false;
-        inFinalSummary = false;
+        // This method is called but doesn't need to do anything special
     }
 
-    // You can call this from FlagQuizManager to notify when entering final summary
     public void OnEnterFinalSummary()
     {
-        if (verboseLogging)
-            Debug.Log("[ExperimentController] Entered final summary screen");
-
-        // Set final summary state
-        inFinalSummary = true;
-
-        // Clear other states
-        inActiveClue = false;
-        inOptionSelection = false;
-        inFeedbackScreen = false;
+        // This method is called but doesn't need to do anything special
     }
 
-    // Add this method to make it accessible from FlagQuizManager
-    public void SetInOptionSelection(bool value)
-    {
-        inOptionSelection = value;
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Option selection state set to: {value}");
-    }
-
-    // Called by FlagQuizManager.OnFinalInteractionButtonClicked()
     public void OnFinalInteractionButtonClicked(string nextSceneName)
     {
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Final interaction button clicked, loading scene: {nextSceneName}");
-
-        // Make sure UXF session is properly ended if it exists and is initialized
-        if (Session.instance != null && Session.instance.hasInitialised)
-        {
-            try
-            {
-                Debug.Log("Ending UXF session and saving data...");
-                Session.instance.End();
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error ending session: " + e.Message);
-            }
-        }
-
-        // Wait a moment to ensure data saving is complete
-        StartCoroutine(LoadNextSceneAfterDelay(nextSceneName));
-    }
-
-    // Helper coroutine to load next scene after a short delay
-    private IEnumerator LoadNextSceneAfterDelay(string nextSceneName)
-    {
-        // Wait to ensure data is flushed to storage
-        Debug.Log("Waiting before loading next scene...");
-        yield return new WaitForSeconds(1.5f);
-
-        Debug.Log("Loading next scene: " + nextSceneName);
-        if (!string.IsNullOrEmpty(nextSceneName))
-        {
-            SceneManager.LoadScene(nextSceneName);
-        }
-        else
-        {
-            Debug.LogWarning("Next scene name not set!");
-        }
+        // This method is called but doesn't need to do anything special
     }
 
     private void OnDestroy()
     {
-        // Clean up event listeners
-        LLM_OpenAI llmComponent = FindObjectOfType<LLM_OpenAI>();
-        if (llmComponent != null && llmComponent.ttsOpenAI != null)
-        {
-            llmComponent.ttsOpenAI.OnSpeechCompleted -= OnAgentFinishedSpeaking;
-        }
-
-        // Clean up session events
-        if (session != null)
-        {
-            session.onTrialBegin.RemoveListener(OnUXFTrialBegin);
-            session.onTrialEnd.RemoveListener(OnUXFTrialEnd);
-        }
+        // Clean up if needed
     }
-
-    // Method to record when agent starts listening
-    public void RecordAgentActivationStart()
-    {
-        totalActivationCount++;
-        currentActivationStartTime = Time.time;
-
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Agent activation #{totalActivationCount} started at {currentActivationStartTime}");
-
-        // Record in UXF
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
-        {
-            try
-            {
-                // Store the current activation count
-                session.CurrentTrial.result["activation_count"] = totalActivationCount;
-
-                // Also record this specific activation start time
-                session.CurrentTrial.result[$"activation_start_{totalActivationCount}"] = currentActivationStartTime;
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error recording activation start: " + e.Message);
-            }
-        }
-    }
-
-    // Method to record when agent stops listening
-    public void RecordAgentActivationEnd()
-    {
-        if (currentActivationStartTime <= 0f)
-            return; // Ignore if we didn't record a start
-
-        float endTime = Time.time;
-        float duration = endTime - currentActivationStartTime;
-        totalActivationDuration += duration;
-        activationDurations.Add(duration);
-
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Agent activation #{totalActivationCount} ended, duration: {duration:F2}s");
-
-        // Record in UXF
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
-        {
-            try
-            {
-                // Store this specific activation duration
-                session.CurrentTrial.result[$"activation_duration_{totalActivationCount}"] = duration;
-
-                // Store total duration
-                session.CurrentTrial.result["total_activation_duration"] = totalActivationDuration;
-
-                // Store average duration
-                session.CurrentTrial.result["avg_activation_duration"] =
-                    totalActivationDuration / totalActivationCount;
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error recording activation end: " + e.Message);
-            }
-        }
-
-        // Reset start time
-        currentActivationStartTime = 0f;
-    }
-
-    //Converstaion Transcript
-    public void RecordTranscribedSpeech(string text)
-    {
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Recording transcribed speech: {text}");
-
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
-        {
-            try
-            {
-                int activationCount = 0;
-                if (session.CurrentTrial.result.ContainsKey("activation_count"))
-                {
-                    activationCount = (int)session.CurrentTrial.result["activation_count"];
-                }
-
-                session.CurrentTrial.result[$"transcription_{activationCount}"] = text;
-
-                if (verboseLogging)
-                    Debug.Log($"[ExperimentController] Stored transcription for activation {activationCount}");
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error recording transcription: " + e.Message);
-            }
-        }
-        else
-        {
-            Debug.LogWarning("Cannot record transcription - session not initialized or no current trial");
-        }
-    }
-
-    public void RecordLLMResponse(string response)
-    {
-        if (verboseLogging)
-            Debug.Log($"[ExperimentController] Recording LLM response: {response}");
-
-        if (session != null && session.hasInitialised && session.CurrentTrial != null)
-        {
-            try
-            {
-                int activationCount = 0;
-                if (session.CurrentTrial.result.ContainsKey("activation_count"))
-                {
-                    activationCount = (int)session.CurrentTrial.result["activation_count"];
-                }
-
-                session.CurrentTrial.result[$"llm_response_{activationCount}"] = response;
-
-                if (verboseLogging)
-                    Debug.Log($"[ExperimentController] Stored LLM response for activation {activationCount}");
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Error recording LLM response: " + e.Message);
-            }
-        }
-        else
-        {
-            Debug.LogWarning("Cannot record LLM response - session not initialized or no current trial");
-        }
-    }
-
 }

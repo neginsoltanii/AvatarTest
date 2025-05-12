@@ -564,8 +564,15 @@ public class STT_Input_EyeGaze : STT_OpenAI
                     Debug.Log("Transcribed: " + stt.text);
 
                     // Record transcription in experiment controller
+                    //if (experimentController != null)
+                    //    experimentController.RecordTranscribedSpeech(stt.text);
+
+                    // Get current clue number from FlagQuizManager
+                    int currentClue = flagQuizManager != null ? flagQuizManager.currentClueIndex + 1 : 1;
+
+                    // Record transcription with clue number
                     if (experimentController != null)
-                        experimentController.RecordTranscribedSpeech(stt.text);
+                        experimentController.RecordTranscribedSpeech(stt.text, currentClue);
 
                     llmOpenAI.TextToLLM(stt.text);
 
@@ -620,8 +627,12 @@ public class STT_Input_EyeGaze : STT_OpenAI
         base.HandleLLMResponse(response);
 
         // Record LLM response in experiment controller
+        // Get current clue number from FlagQuizManager
+        int currentClue = flagQuizManager != null ? flagQuizManager.currentClueIndex + 1 : 1;
+
+        // Record LLM response with clue number
         if (experimentController != null)
-            experimentController.RecordLLMResponse(response);
+            experimentController.RecordLLMResponse(response, currentClue);
 
         if (flagQuizManager != null && isInQuizMode)
         {
