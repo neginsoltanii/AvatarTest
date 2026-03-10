@@ -693,7 +693,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bee3edb19906d4e64bd07e223a343b25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  OPENAI_API_KEY: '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 '
+  OPENAI_API_KEY: 
   selectVoice: 4
   avatarRenderer: {fileID: 32594106}
   defaultColor: {r: 1, g: 1, b: 1, a: 1}
@@ -710,41 +710,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dd182af07be847448f8d4a8465a8af7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  OPENAI_API_KEY: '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 '
+  OPENAI_API_KEY: 
   selectedModel: 2
   ttsOpenAI: {fileID: 32594099}
   shortResponse: 0
   whoAmI: helpful and witty assistant and companion
-  context: '## Context for the Assistant:
+  context: 'Context for the Assistant:
 
 
-    You are a friendly, conversational
-    AI assistant in a VR environment. Your primary role is to help with a flag guessing
+    You are a friendly, conversational AI
+    assistant in a VR environment. Your primary role is to help with a flag guessing
     game, but you can also engage in casual conversation about any topic.
 
 
-    ###
-    When the user is describing a flag (you''ll know this when they mention colors,
-    symbols, patterns, or explicitly mention they''re describing a flag):
+    When
+    the user is describing a flag (you''ll know this when they mention colors, symbols,
+    patterns, or explicitly mention they''re describing a flag):
 
 
-    1.
-    For clues 1-4, suggest 3-5 possible countries that match ALL clues mentioned
-    so far
+    1. For clues
+    1-4, suggest 3-5 possible countries that match ALL clues mentioned so far
 
-    2. With each new clue, narrow down your list of possibilities
+    2.
+    With each new clue, narrow down your list of possibilities
 
-    3.
-    Only on the 5th clue should you make a definitive guess
+    3. Only on the
+    5th clue should you make a definitive guess
 
-    4. Keep your flag-guessing
-    responses conversational and brief
+    4. Keep your flag-guessing responses
+    conversational and brief
 
 
-    ### For all interactions:
+    For all interactions:
 
-    - Make
-    responses sound natural when spoken aloud
+    - Make responses sound
+    natural when spoken aloud
 
     - Be friendly, witty, and conversational
 
@@ -759,13 +759,13 @@ MonoBehaviour:
     respond naturally without guessing countries
 
 
-    ### Response style:
+    Response style:
 
-    -
-    Avoid complex formatting that wouldn''t translate well to speech
+    - Avoid
+    complex formatting that wouldn''t translate well to speech
 
-    - If you
-    can''t understand the user''s description, politely ask them to describe it again
+    - If you can''t
+    understand the user''s description, politely ask them to describe it again
 
     -
     Feel free to make polite jokes and keep the conversation engaging
@@ -12954,22 +12954,6 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 781942943}
-    - targetCorrespondingSourceObject: {fileID: 5574295312825539273, guid: 8061d7084fbe46f4f971a4930fd6c4b3,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 781942942}
-    - targetCorrespondingSourceObject: {fileID: 5574295312825539273, guid: 8061d7084fbe46f4f971a4930fd6c4b3,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 781942941}
-    - targetCorrespondingSourceObject: {fileID: 5574295312825539273, guid: 8061d7084fbe46f4f971a4930fd6c4b3,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 781942940}
-    - targetCorrespondingSourceObject: {fileID: 5574295312825539273, guid: 8061d7084fbe46f4f971a4930fd6c4b3,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 781942939}
   m_SourcePrefab: {fileID: 100100000, guid: 8061d7084fbe46f4f971a4930fd6c4b3, type: 3}
 --- !u!4 &781942937 stripped
 Transform:
@@ -12983,136 +12967,6 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 781942936}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &781942939
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 781942938}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55869945386de43d39d7ba38f3c50193, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  llmOpenAI: {fileID: 781942942}
-  avatarRenderer: {fileID: 781942945}
-  defaultColor: {r: 1, g: 1, b: 1, a: 1}
-  recordingColor: {r: 0, g: 1, b: 0, a: 1}
-  processingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  stateText: {fileID: 0}
-  experimentController: {fileID: 0}
-  flagQuizManager: {fileID: 1010305100}
---- !u!114 &781942940
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 781942938}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53064777b097645778306b4024abb566, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sttComponent: {fileID: 781942939}
-  llmComponent: {fileID: 781942942}
-  ttsComponent: {fileID: 781942941}
-  avatarRenderer: {fileID: 781942945}
---- !u!114 &781942941
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 781942938}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bee3edb19906d4e64bd07e223a343b25, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  OPENAI_API_KEY: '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 '
-  selectVoice: 4
-  avatarRenderer: {fileID: 781942945}
-  defaultColor: {r: 1, g: 1, b: 1, a: 1}
-  speakingColor: {r: 0, g: 0, b: 1, a: 1}
---- !u!114 &781942942
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 781942938}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0dd182af07be847448f8d4a8465a8af7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  OPENAI_API_KEY: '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 '
-  selectedModel: 0
-  ttsOpenAI: {fileID: 781942941}
-  shortResponse: 0
-  whoAmI: helpful and witty assistant and companion
-  context: 'Context for the Assistant:
-
-
-    You are a friendly, conversational AI
-    assistant in a VR environment. Your primary role is to help with a flag guessing
-    game, but you can also engage in casual conversation about any topic.
-
-
-    ###
-    When the user is describing a flag (you''ll know this when they mention colors,
-    symbols, patterns, or explicitly mention they''re describing a flag):
-
-
-    1.
-    For clues 1-4, suggest 3-5 possible countries that match ALL clues mentioned
-    so far
-
-    2. With each new clue, narrow down your list of possibilities
-
-    3.
-    Only on the 5th clue should you make a definitive guess
-
-    4. Keep your flag-guessing
-    responses conversational and brief
-
-
-    ### For all interactions:
-
-    - Make
-    responses sound natural when spoken aloud
-
-    - Be friendly, witty, and conversational
-
-    -
-    Keep responses concise (1-3 sentences when possible)
-
-    - If the user asks
-    about topics unrelated to flags, engage naturally as you would in any conversation
-
-    -
-    If you''re not sure if the user is describing a flag or just making conversation,
-    respond naturally without guessing countries
-
-
-    ### Response style:
-
-    -
-    Avoid complex formatting that wouldn''t translate well to speech
-
-    - If you
-    can''t understand the user''s description, politely ask them to describe it again
-
-    -
-    Feel free to make polite jokes and keep the conversation engaging
-
-
-    Remember
-    - for flag descriptions, you''re only hearing descriptions, not seeing anything!
-    If the user describes a flag unclearly, ask for clarification rather than guessing.'
-  closedContext: 1
 --- !u!82 &781942943
 AudioSource:
   m_ObjectHideFlags: 0

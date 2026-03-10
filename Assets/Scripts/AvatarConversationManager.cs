@@ -1,6 +1,4 @@
-// ================================
-// AvatarConversationManager.cs
-// ================================
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -29,11 +27,6 @@ public class AvatarConversationManager : MonoBehaviour
                 llmComponent.ttsOpenAI = ttsComponent;
                 ttsComponent.OnSpeechCompleted += HandleSpeechCompleted;
 
-                //if (sttComponent != null)
-                //{
-                //    ttsComponent.OnSpeechCompleted -= sttComponent.HandleSpeechCompleted;
-                //    ttsComponent.OnSpeechCompleted += sttComponent.HandleSpeechCompleted;
-                //}
             }
         }
 
@@ -54,7 +47,6 @@ public class AvatarConversationManager : MonoBehaviour
     private void HandleSpeechCompleted()
     {
         Debug.Log("Speech completed, ready for new input");
-        //sttComponent?.HandleLLMResponse("done");
 
         sttComponent?.HandleSpeechCompleted();
     }

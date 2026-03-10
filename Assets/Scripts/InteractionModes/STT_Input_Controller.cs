@@ -109,51 +109,7 @@ public class STT_Input_Controller : STT_OpenAI
         StartCoroutine(UploadAndTranscribe());
     }
 
-    //private IEnumerator UploadAndTranscribe()
-    //{
-    //    WWWForm form = new WWWForm();
-    //    form.AddBinaryData("file", wavObject.stream.ToArray(), "audio.wav", "audio/wav");
-    //    form.AddField("model", "whisper-1");
-
-    //    using UnityWebRequest req = UnityWebRequest.Post("https://api.openai.com/v1/audio/transcriptions", form);
-    //    req.SetRequestHeader("Authorization", "Bearer " + llmOpenAI.GetAPIKey());
-
-    //    yield return req.SendWebRequest();
-
-    //    if (req.result == UnityWebRequest.Result.Success)
-    //    {
-    //        var stt = JsonUtility.FromJson<SpeechToTextData>(req.downloadHandler.text);
-
-    //        if (!string.IsNullOrEmpty(stt.text))
-    //        {
-    //            // Log transcribed text
-    //            Debug.Log("Transcribed: " + stt.text);
-
-    //            // Always send the transcribed text directly to LLM
-    //            llmOpenAI.TextToLLM(stt.text);
-
-    //            // Optionally notify the quiz manager that the agent has been triggered
-    //            if (flagQuizManager != null && isInQuizMode)
-    //            {
-    //                flagQuizManager.TriggerAgent();
-    //            }
-    //        }
-    //    }
-    //    else
-    //    {
-    //        Debug.LogError("STT API Request failed: " + req.error);
-    //        // If there's an error, make sure we reset the processing state
-    //        isProcessingInput = false;
-
-    //        if (flagQuizManager != null && isInQuizMode)
-    //        {
-    //            flagQuizManager.SetAgentBusyState(false);
-    //        }
-    //    }
-
-    //    currentState = ConversationState.Ready;
-    //    UpdateVisualState();
-    //}
+    
 
     private IEnumerator UploadAndTranscribe()
     {
@@ -176,11 +132,7 @@ public class STT_Input_Controller : STT_OpenAI
                     // Log transcribed text
                     Debug.Log("Transcribed: " + stt.text);
 
-                    // Record transcription in experiment controller
-                    //if (experimentController != null)
-                    //    experimentController.RecordTranscribedSpeech(stt.text);
-
-                    // Get current clue number from FlagQuizManager
+                    
                     int currentClue = flagQuizManager != null ? flagQuizManager.currentClueIndex + 1 : 1;
 
                     // Record transcription with clue number
@@ -214,17 +166,7 @@ public class STT_Input_Controller : STT_OpenAI
         }
     }
 
-    //// Override base handler to ensure we track when LLM responds
-    //public override void HandleLLMResponse(string response)
-    //{
-    //    base.HandleLLMResponse(response);
-
-    //    // To ensure the flag quiz manager knows we're busy
-    //    if (flagQuizManager != null && isInQuizMode)
-    //    {
-    //        flagQuizManager.SetAgentBusyState(true);
-    //    }
-    //}
+    
 
     public override void HandleLLMResponse(string response)
     {

@@ -1,9 +1,8 @@
 
 
 //OPEN AI
-// ================================
-// LLM_OpenAI.cs
-// ================================
+
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

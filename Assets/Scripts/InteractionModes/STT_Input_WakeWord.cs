@@ -447,70 +447,6 @@ public class STT_Input_WakeWord : STT_OpenAI
         speechDetected = false;
     }
 
-    //private IEnumerator UploadAndTranscribe()
-    //{
-    //    WWWForm form = new WWWForm();
-    //    form.AddBinaryData("file", wavObject.stream.ToArray(), "audio.wav", "audio/wav");
-    //    form.AddField("model", "whisper-1");
-
-    //    using (UnityWebRequest req = UnityWebRequest.Post("https://api.openai.com/v1/audio/transcriptions", form))
-    //    {
-    //        req.SetRequestHeader("Authorization", "Bearer " + llmOpenAI.GetAPIKey());
-    //        yield return req.SendWebRequest();
-
-    //        if (req.result == UnityWebRequest.Result.Success)
-    //        {
-    //            var stt = JsonUtility.FromJson<SpeechToTextData>(req.downloadHandler.text);
-
-    //            if (!string.IsNullOrEmpty(stt.text))
-    //            {
-    //                if (verboseLogging) Debug.Log("Transcribed: " + stt.text);
-
-    //                // Send to LLM
-    //                llmOpenAI.TextToLLM(stt.text);
-
-    //                // Notify the flag quiz manager that the agent has been triggered
-    //                if (flagQuizManager != null && isInQuizMode)
-    //                {
-    //                    flagQuizManager.TriggerAgent();
-    //                }
-    //            }
-    //            else
-    //            {
-    //                Debug.LogWarning("Empty transcription result");
-    //                currentState = ConversationState.Ready;
-    //                isProcessingInput = false;
-    //                UpdateVisualState();
-
-    //                // Notify the flag quiz manager that we're no longer busy
-    //                if (flagQuizManager != null && isInQuizMode)
-    //                {
-    //                    flagQuizManager.SetAgentBusyState(false);
-    //                }
-    //            }
-    //        }
-    //        else
-    //        {
-    //            Debug.LogError("STT API Request failed: " + req.error);
-    //            currentState = ConversationState.Ready;
-    //            isProcessingInput = false;
-    //            UpdateVisualState();
-
-    //            // Notify the flag quiz manager that we're no longer busy
-    //            if (flagQuizManager != null && isInQuizMode)
-    //            {
-    //                flagQuizManager.SetAgentBusyState(false);
-    //            }
-    //        }
-    //    }
-
-    //    isProcessingInput = false;
-
-    //    currentState = ConversationState.Ready;
-    //    UpdateVisualState();
-    //    StartListeningForWakeWord();
-    //}
-
     private IEnumerator UploadAndTranscribe()
     {
         WWWForm form = new WWWForm();
@@ -530,9 +466,6 @@ public class STT_Input_WakeWord : STT_OpenAI
                 {
                     if (verboseLogging) Debug.Log("Transcribed: " + stt.text);
 
-                    // Record transcription in experiment controller
-                    //if (experimentController != null)
-                    //    experimentController.RecordTranscribedSpeech(stt.text);
 
                     // Get current clue number from FlagQuizManager
                     int currentClue = flagQuizManager != null ? flagQuizManager.currentClueIndex + 1 : 1;
@@ -585,18 +518,6 @@ public class STT_Input_WakeWord : STT_OpenAI
         UpdateVisualState();
         StartListeningForWakeWord();
     }
-
-    //// Override base handler to ensure we track when LLM responds
-    //public override void HandleLLMResponse(string response)
-    //{
-    //    base.HandleLLMResponse(response);
-
-    //    // Make sure the flag quiz manager knows we're busy
-    //    if (flagQuizManager != null && isInQuizMode)
-    //    {
-    //        flagQuizManager.SetAgentBusyState(true);
-    //    }
-    //}
 
     public override void HandleLLMResponse(string response)
     {

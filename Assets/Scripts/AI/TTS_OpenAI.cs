@@ -1,6 +1,4 @@
-// ================================
-// TTS_OpenAI.cs
-// ================================
+
 using System;
 using System.Collections;
 using UnityEngine;
@@ -16,8 +14,8 @@ public class TTS_OpenAI : MonoBehaviour
     const string TTS_API_URI = "https://api.openai.com/v1/audio/speech";
     private string openAIVoice;
 
-    private Animator avtAnimator;
-    private bool hasAnimator = false;
+    //private Animator avtAnimator;
+    //private bool hasAnimator = false;
     private AudioSource audioSource;
 
     [SerializeField] private Renderer avatarRenderer;
@@ -29,8 +27,8 @@ public class TTS_OpenAI : MonoBehaviour
 
     void Start()
     {
-        avtAnimator = GetComponent<Animator>();
-        hasAnimator = avtAnimator != null;
+        //avtAnimator = GetComponent<Animator>();
+        //hasAnimator = avtAnimator != null;
         audioSource = GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>();
 
         if (avatarRenderer == null)
@@ -56,7 +54,7 @@ public class TTS_OpenAI : MonoBehaviour
         {
             StopAllCoroutines();
             audioSource.Stop();
-            if (hasAnimator) avtAnimator.SetBool("isTalking", false);
+            //if (hasAnimator) avtAnimator.SetBool("isTalking", false);
         }
 
         StartCoroutine(PlayTTS(textInput));
@@ -91,7 +89,7 @@ public class TTS_OpenAI : MonoBehaviour
 
         if (request.result == UnityWebRequest.Result.Success)
         {
-            if (hasAnimator) avtAnimator.SetBool("isTalking", true);
+            //if (hasAnimator) avtAnimator.SetBool("isTalking", true);
 
             AudioClip clip = DownloadHandlerAudioClip.GetContent(request);
             audioSource.PlayOneShot(clip);
@@ -115,7 +113,7 @@ public class TTS_OpenAI : MonoBehaviour
             yield return null;
         }
 
-        if (hasAnimator) avtAnimator.SetBool("isTalking", false);
+        //if (hasAnimator) avtAnimator.SetBool("isTalking", false);
         if (avatarRenderer?.material != null)
             avatarRenderer.material.color = defaultColor;
 
@@ -131,7 +129,7 @@ public class TTS_OpenAI : MonoBehaviour
         {
             StopAllCoroutines();
             audioSource.Stop();
-            if (hasAnimator) avtAnimator.SetBool("isTalking", false);
+            //if (hasAnimator) avtAnimator.SetBool("isTalking", false);
             if (avatarRenderer?.material != null)
                 avatarRenderer.material.color = defaultColor;
 

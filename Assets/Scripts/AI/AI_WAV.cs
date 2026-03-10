@@ -8,7 +8,7 @@ public class AI_WAV : MonoBehaviour
     public MemoryStream stream;     
 
 
-    //Helper functions to convert float[] mic input into a WAV byte[] buffer
+    //Convert float mic input into a WAV byte buffer
     public Stream ConvertClipToWav(AudioClip clip)
     {
         var data = new float[clip.samples * clip.channels];
@@ -25,11 +25,11 @@ public class AI_WAV : MonoBehaviour
         var audioFormat = (ushort)1;
         var numChannels = (ushort)clip.channels;
         var sampleRate = (uint)clip.frequency;
-        var byteRate = (uint)(sampleRate * clip.channels * bitsPerSample / 8);  // SampleRate * NumChannels * BitsPerSample/8
-        var blockAlign = (ushort)(numChannels * bitsPerSample / 8); // NumChannels * BitsPerSample/8
+        var byteRate = (uint)(sampleRate * clip.channels * bitsPerSample / 8);  
+        var blockAlign = (ushort)(numChannels * bitsPerSample / 8); 
         var subChunk2ID = "data";
-        var subChunk2Size = (uint)(data.Length * clip.channels * bitsPerSample / 8); // NumSamples * NumChannels * BitsPerSample/8
-        var chunkSize = (uint)(36 + subChunk2Size); // 36 + SubChunk2Size
+        var subChunk2Size = (uint)(data.Length * clip.channels * bitsPerSample / 8); 
+        var chunkSize = (uint)(36 + subChunk2Size); 
 
         WriteString(stream, chunkID);
         WriteUInt(stream, chunkSize);
@@ -70,7 +70,7 @@ public class AI_WAV : MonoBehaviour
     }
 
 
-    //Helper functions to send data into the stream
+    //Send data into the stream
     private void WriteUInt(Stream stream, uint data)
     {
         stream.WriteByte((byte)(data & 0xFF));
